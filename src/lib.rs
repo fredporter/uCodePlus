@@ -1,13 +1,14 @@
 //! UVcore — Universal Vector Core
 //!
-//! SVG→everything conversion engine for uCode3.
+//! SVG→everything conversion engine for uCode+.
 //!
 //! ## Output Formats
 //!
-//! - **Cell/CELX** — Grid-based sprite format for uCode2 display
-//! - **ASCII/Teletext** — Character-based rendering for uCode1 terminals
+//! - **Cell/CELX** — Grid-based sprite format for uCode display
+//! - **ASCII/Teletext** — Character-based rendering for uCode terminals
 //! - **Semantic Description** — AI-readable vector descriptions
 //! - **Raster** — PNG/BMP output via tiny-skia
+//! - **Spatial** — Spatial vector algebra and scene models beyond 2D grid/layers
 //!
 //! ## Status
 //!

@@ -1,9 +1,9 @@
 {
-  "id": "uvector",
-  "name": "uVector Universal Vector Core",
+  "id": "ucode_plus",
+  "name": "uCode+ Spatial & Vector Studio",
   "kind": "tool",
   "version": "0.1.0",
-  "description": "Image intelligence and vector engine bridging Nano Banana / Imagen 3 with ProseUI and GridUI",
+  "description": "Spatial computing, vector illustration & image intelligence engine bridging Banana Studio with GridCore base",
   "optional": true,
   "api_prefix": "/api/vector"
 }

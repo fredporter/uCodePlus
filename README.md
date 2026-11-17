@@ -1,44 +1,44 @@
-# uVector (uvcore)
+# uCode+ (Spatial & Vector Studio)
 
-**Universal Vector Core** — high-performance Rust conversion engine and Python bridge for SVG, vector geometry, rasterization, and GridCore render targets.
+**uCode+** is the spatial, 3D, and vector creative surface of the uDos ecosystem. It consolidates spatial algebra, 3D scene models, scalable spatial vector lines beyond flat grid layers, and the **Banana Studio** surface (vector illustration & image generation) with uCore (GridCore) as its base.
 
-## Overview
+---
 
-`uVector` provides the deterministic geometry and rasterization bridge for the uDos ecosystem:
-- **Rust Engine (`uvcore`):** Pure Rust SVG parser (`roxmltree`), software rasterizer (`tiny-skia`), and CLI.
-- **Conversion Pipeline:** Converts SVG vector graphics into raster images, Teletext glyph mosaics, and GridCore cell layers.
-- **Python Extension:** Python bindings providing image intelligence and vector translation for uCore and standalone pipelines.
+## Architectural Taxonomy
+
+- **uCode**: GridCore foundation, BBC BASIC, Mode 7 teletext, pixel editor, glyphs, and the primary uCode surface. Strictly flat, layer, and cell-based.
+- **uCode+**: Spatial computing, 3D voxel scenes, spatial indexing, full-blown scalable spatial vector geometry, Banana Studio (Text-to-Vector, bitmap tracing, image intelligence), and rasterization engines (`uvcore`).
+- **Legacy Consolidation**: Deprecates separate uCode3 and uCode4 references, consolidating all spatial concepts and vector surfaces into **uCode+**.
+
+---
 
 ## Capabilities
 
-- **SVG to Raster:** High-fidelity PNG rendering via `tiny-skia` without external C dependencies.
-- **SVG to Teletext / GridCore:** Quantizes vector paths into 40x25 character cells, Bedstead glyphs, and Teletext graphic blocks.
-- **Local-First & Offline:** Zero cloud dependency; fast local execution for design systems and retro displays.
+- **Banana Studio Surface**: Vector illustration, bitmap tracing, and style presets (Blueprint, Teletext, Linocut, Pixel Art, Line Art).
+- **Spatial Algebra & Scene Engine**: 3D spatial index, bounding queries, neighbor search, and neutral 3D scene/voxel models.
+- **Scalable Spatial Vectors**: Extends GridCore concepts into scalable spatial vector geometry and multi-dimensional spatial layouts.
+- **Rust Engine (`uvcore`):** High-performance SVG parser, software rasterizer (`tiny-skia`), and quantization into Bedstead glyphs and GridCore layers.
+
+---
 
 ## Building & Testing
 
 ### Rust Engine
-
 ```bash
 cargo build --release
 cargo test
 ```
 
 ### Python Bindings & Tests
-
 ```bash
-cd python
-pip install -e .
-pytest ../tests
+pytest tests
 ```
+
+---
 
 ## Extension Manifest
 
 Exposed as a uCore tool extension via `ucore-extension.json`:
-- `id`: `uvector`
-- `kind`: `tool`
+- `id`: `ucode_plus`
+- `name`: `uCode+ Spatial & Vector Studio`
 - `api_prefix`: `/api/vector`
-
-## License
-
-MIT / Apache 2.0.

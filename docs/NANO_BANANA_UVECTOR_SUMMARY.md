@@ -1,6 +1,6 @@
-# Nano-Banana-Pro-MCP and uVector — Updated Summary
+# Nano-Banana-Pro-MCP and uCode+ — Updated Summary
 
-This summary is scoped to the Nano-Banana-Pro-MCP vendor code and the uVector
+This summary is scoped to the Nano-Banana-Pro-MCP vendor code and the uCode+
 spec/evolution path. Other platform topics are intentionally excluded.
 
 ## 1. Nano-Banana-Pro-MCP (Vendor)
@@ -39,14 +39,14 @@ Role: MCP server wrapping Gemini image generation/edit APIs for agent workflows
 3. Vault-oriented cache/memory behavior.
 4. Tiered cost/model routing.
 
-## 2. uVector — Strategic Evolution
+## 2. uCode+ — Strategic Evolution
 
-uVector evolves Nano-Banana-Pro-MCP into a broader uDOS image and vector
+uCode+ evolves Nano-Banana-Pro-MCP into a broader uDOS image and vector
 engine with split-repo-aware integration.
 
 ### Evolution Snapshot
 
-| Aspect            | Nano-Banana-Pro-MCP           | uVector (current direction)                                     |
+| Aspect            | Nano-Banana-Pro-MCP           | uCode+ (current direction)                                     |
 | ----------------- | ----------------------------- | --------------------------------------------------------------- |
 | Scope             | Standalone Gemini MCP wrapper | Native image/vector subsystem for uDOS workflows                |
 | Primary output    | PNG/base64 workflows          | PNG plus vector/SVG-oriented pipeline design                    |
@@ -56,7 +56,7 @@ engine with split-repo-aware integration.
 
 ### New Configuration Alignment (Current)
 
-uVector planning should align with the active split-repo host configuration:
+uCode+ planning should align with the active split-repo host configuration:
 
 1. uCore is host shell and route assembly layer.
 2. Extension ownership is manifest-driven.
@@ -66,12 +66,12 @@ uVector planning should align with the active split-repo host configuration:
    - split-repo import/route smoke checks,
    - split-repo packaging layout validation.
 
-This means uVector integration should be packaged/discoverable as an external
+This means uCode+ integration should be packaged/discoverable as an external
 module rather than added as new in-core route ownership.
 
 ### uDOS Integration Targets
 
-| Component        | uVector Role                                             |
+| Component        | uCode+ Role                                             |
 | ---------------- | -------------------------------------------------------- |
 | ProseUI          | Inline sprites, scene images, glyph production           |
 | GridUI           | Cell-aware image quantization and teletext/pixel mapping |
@@ -102,10 +102,10 @@ including cache/history and world-scoped outputs.
 
 ## 3. Practical Next Steps
 
-1. Add explicit SVG/vector output support path in uVector runtime interface.
+1. Add explicit SVG/vector output support path in uCode+ runtime interface.
 2. Formalize line/color layer separation pipeline.
-3. Bind uVector outputs to canvas/editor coordinate contracts.
-4. Package uVector as a manifest-discoverable external capability compatible
+3. Bind uCode+ outputs to canvas/editor coordinate contracts.
+4. Package uCode+ as a manifest-discoverable external capability compatible
    with current uCore split-repo gates.
 
 ## 4. Key Implementation References

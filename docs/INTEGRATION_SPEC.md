@@ -1,6 +1,6 @@
-# uVector — Integration with ProseUI, GridUI, and Character/Layer/Grid Editors
+# uCode+ — Integration with ProseUI, GridUI, and Character/Layer/Grid Editors
 
-See also: `docs/NANO_BANANA_UVECTOR_SUMMARY.md` for the vendor/uVector summary
+See also: `docs/NANO_BANANA_UVECTOR_SUMMARY.md` for the vendor/uCode+ summary
 aligned to the current split-repo manifest configuration.
 
 > **Status:** Draft  
@@ -9,9 +9,9 @@ aligned to the current split-repo manifest configuration.
 
 ## Overview
 
-uVector serves as the **image intelligence and vector rendering engine** for uDOS's multi-paradigm UI system. It bridges three distinct interface modalities:
+uCode+ serves as the **image intelligence and vector rendering engine** for uDOS's multi-paradigm UI system. It bridges three distinct interface modalities:
 
-| UI Mode      | Primary Use                                            | uVector Role                                                   |
+| UI Mode      | Primary Use                                            | uCode+ Role                                                   |
 | ------------ | ------------------------------------------------------ | -------------------------------------------------------------- |
 | **ProseUI**  | Document editing, narrative flows, rich text           | Renders inline sprites/bobs, fonts, scene descriptions         |
 | **GridUI**   | Teletext/ASCII views, terminal interfaces, pixel grids | Converts Mono outputs to character-cell graphics               |
@@ -25,12 +25,12 @@ uVector serves as the **image intelligence and vector rendering engine** for uDO
 
 ProseUI treats the interface as a **living document** — paragraphs, dialogue blocks, and scene descriptions interleaved with visual assets.
 
-### uVector Contributions
+### uCode+ Contributions
 
-| ProseUI Element         | uVector Rendering Pipeline                                                                               |
+| ProseUI Element         | uCode+ Rendering Pipeline                                                                               |
 | ----------------------- | -------------------------------------------------------------------------------------------------------- |
 | **Inline sprites/bobs** | Generated Mono outputs → converted to character-aligned sprites → injected as `::before` pseudo-elements |
-| **Font rendering**      | Text prompts for glyph sets → uVector generates bitmap font sheets → mapped to character codes           |
+| **Font rendering**      | Text prompts for glyph sets → uCode+ generates bitmap font sheets → mapped to character codes           |
 | **Scene illustrations** | `generate_image` with `tier: "platinum"` → SVG layer → anchored to prose blocks                          |
 | **Icons (bobs)**        | Small Mono style generations → 16×16 or 32×32 SVG bobs → used as bullet points or inline icons           |
 
@@ -43,7 +43,7 @@ ProseUI treats the interface as a **living document** — paragraphs, dialogue b
   <TextBlock>The character feels a warm glow.</TextBlock>
 </ProseBlock>
 
-// uVector generates → caches in vault → returns SVG data URL
+// uCode+ generates → caches in vault → returns SVG data URL
 // Result: [♥] The character feels a warm glow.
 ```
 
@@ -62,9 +62,9 @@ Each cell becomes a "sprite" that can be referenced by character name in prose
 
 GridUI renders the interface as a **character cell grid** (inspired by teletext, PETSCII, ANSI art). Every screen position is a character cell with foreground/background attributes.
 
-### uVector Grid Rendering Pipeline
+### uCode+ Grid Rendering Pipeline
 
-| GridUI Feature            | uVector Mechanism                                                                              |
+| GridUI Feature            | uCode+ Mechanism                                                                              |
 | ------------------------- | ---------------------------------------------------------------------------------------------- |
 | **Teletext mode**         | `style_preset: "mono_teletext"` → enforces 6×10 pixel block rendering (PAL teletext standard)  |
 | **ASCII conversion**      | `describe_image` → returns character approximations (dithering maps to `@%#*+:-.` )            |
@@ -88,7 +88,7 @@ await generate_image({
 ### ASCII Art Dithering Pipeline
 
 ```
-Gemini output (PNG) → uVector quantizer → 2bpp (black/white) → map to ASCII density
+Gemini output (PNG) → uCode+ quantizer → 2bpp (black/white) → map to ASCII density
 • Darkest regions → "@" or "#"
 • Mid regions → "%", "*", "+", "-"
 • Light regions → ":", "."
@@ -99,7 +99,7 @@ Gemini output (PNG) → uVector quantizer → 2bpp (black/white) → map to ASCI
 
 ```
 GridUI cell (position X,Y) ←→ Character Editor sprite definition
-- Each cell can reference a uVector-generated bob
+- Each cell can reference a uCode+-generated bob
 - Bobs are stored in vault/.udos/sprites/{id}.svg
 - Character Editor edits the bob → GridUI updates all instances
 ```
@@ -112,9 +112,9 @@ GridUI cell (position X,Y) ←→ Character Editor sprite definition
 
 The Character Editor manages **reusable visual assets** (sprites, bobs, fonts) that can be placed across ProseUI, GridUI, and CanvasUI.
 
-### uVector Asset Pipeline
+### uCode+ Asset Pipeline
 
-| Asset Type | Definition                      | uVector Generation                                 | Storage                       |
+| Asset Type | Definition                      | uCode+ Generation                                 | Storage                       |
 | ---------- | ------------------------------- | -------------------------------------------------- | ----------------------------- |
 | **Sprite** | Multi-frame character animation | `compose_images` → generates 4–8 frame walk cycles | `vault/.udos/sprites/{name}/` |
 | **Bob**    | Single static icon/object       | `generate_image` with specific `ugrid` cell        | `vault/.udos/bobs/{name}.svg` |
@@ -124,7 +124,7 @@ The Character Editor manages **reusable visual assets** (sprites, bobs, fonts) t
 
 ```
 1. Designer describes character: "8-bit warrior with red cape, pixel art style"
-2. uVector generates sprite sheet (4 frames facing down)
+2. uCode+ generates sprite sheet (4 frames facing down)
 3. Character Editor displays frames, allows cell-by-cell editing
 4. Each frame exported as Mono-compliant SVG (black ink only)
 5. Color overlay applied in editor (separate layer per uDOS spec)
@@ -166,9 +166,9 @@ for (const char of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
 
 The Grid Editor manages **tiled compositions** — each grid is a 2D array of cells, where each cell can contain a sprite, bob, or character.
 
-### uVector Grid Mapping
+### uCode+ Grid Mapping
 
-| Grid Concept | uVector Implementation                                 |
+| Grid Concept | uCode+ Implementation                                 |
 | ------------ | ------------------------------------------------------ |
 | **Cell**     | Single utile in `ugrid` system                         |
 | **Grid**     | Complete `ugrid` canvas (width_utiles × height_utiles) |
@@ -209,7 +209,7 @@ interface GridCell {
 ### Grid Rendering Pipeline
 
 ```
-Grid Editor saves grid.json → uVector reads grid →
+Grid Editor saves grid.json → uCode+ reads grid →
 For each cell, fetch SVG from vault → apply transformations →
 Compose into single SVG with cell-accurate positioning →
 Return to CanvasUI for display
@@ -223,9 +223,9 @@ Return to CanvasUI for display
 
 The Layer Editor manages **multiple grids stacked vertically** — like an onion skin or compositing system. Each layer is an independent grid that can be shown/hidden/reordered.
 
-### uVector Layer Composition
+### uCode+ Layer Composition
 
-| Layer Operation      | uVector Processing                                             |
+| Layer Operation      | uCode+ Processing                                             |
 | -------------------- | -------------------------------------------------------------- |
 | **Layer stack**      | Each layer rendered sequentially → alpha compositing           |
 | **Virtual layers**   | Metadata-only layers that don't render (for collision, events) |
@@ -246,7 +246,7 @@ layer 3: spawn points
 // Physical layer (visible)
 layer 4: character sprites
 
-// uVector renders only physical layers
+// uCode+ renders only physical layers
 // Virtual layers exported as JSON for game engine
 ```
 
@@ -280,7 +280,7 @@ layers:
 ### Layer Rendering Flow
 
 ```
-Layer Editor exports layer stack → uVector process:
+Layer Editor exports layer stack → uCode+ process:
 1. Render each physical layer independently (from bottom to top)
 2. Apply layer transforms and blend modes
 3. Composite into final SVG
@@ -294,7 +294,7 @@ Layer Editor exports layer stack → uVector process:
 
 ### Core Concept
 
-Locations in uDOS are **composite spaces** — combinations of physical layers (visual) and virtual layers (logic). uVector maps between visual coordinates and logical game space.
+Locations in uDOS are **composite spaces** — combinations of physical layers (visual) and virtual layers (logic). uCode+ maps between visual coordinates and logical game space.
 
 ### Location Asset Structure
 
@@ -336,13 +336,13 @@ location:
 ### Coordinate Transformation
 
 ```typescript
-// Screen to Game Space (with uVector)
+// Screen to Game Space (with uCode+)
 screenPixel (x, y) → uGrid cell (col, row) → Virtual layer collision check
 → Game engine receives cell coordinates for logic
 
 // Game Space to Screen (rendering)
 Game coordinate (col, row) → uGrid cell mapping →
-uVector renders character bob at cell center →
+uCode+ renders character bob at cell center →
 CanvasUI displays in USXD centre region
 ```
 
@@ -350,9 +350,9 @@ CanvasUI displays in USXD centre region
 
 ```
 External assets:
-├── Fonts (.ttf, .woff2) → uVector converts to bitmap font sheets
-├── Sprites (.png, .gif) → uVector extracts frames → Mono conversion
-├── Game maps (Tiled .tmx) → Import → uVector grid conversion
+├── Fonts (.ttf, .woff2) → uCode+ converts to bitmap font sheets
+├── Sprites (.png, .gif) → uCode+ extracts frames → Mono conversion
+├── Game maps (Tiled .tmx) → Import → uCode+ grid conversion
 └── Story data (JSON, YAML) → Virtual layer generation
 
 All imports stored in vault/.udos/imports/{original_name}/
@@ -365,7 +365,7 @@ Maintains original + uDOS Mono version
 
 ```mermaid
 graph TD
-    A[User Prompt] --> B[uVector Generation]
+    A[User Prompt] --> B[uCode+ Generation]
     B --> C{Mono Style?}
     C -->|Yes| D[Black ink on transparent]
     C -->|No| E[Color + overlays]
@@ -397,7 +397,7 @@ graph TD
 
 ## Key Integration Points Summary
 
-| Editor               | uVector Role                                 | Output Format                       |
+| Editor               | uCode+ Role                                 | Output Format                       |
 | -------------------- | -------------------------------------------- | ----------------------------------- |
 | **ProseUI**          | Inline bob rendering, scene illustrations    | SVG data URLs + text annotations    |
 | **GridUI**           | Cell-to-character mapping, teletext encoding | 8×8 or 16×16 cell grids             |
@@ -422,7 +422,7 @@ vault/
 │   ├── imports/        # External assets
 │   └── cache/          # Generated images (original)
 ├── system/
-│   ├── config.md       # uVector defaults
+│   ├── config.md       # uCode+ defaults
 │   └── memory.md       # Generation history
 └── worlds/
     └── [world_name]/   # Game/story-specific assets
@@ -430,4 +430,4 @@ vault/
 
 ---
 
-**uVector is not just an image generator — it's the visual foundation of uDOS's multi-paradigm interface, enabling seamless flow between prose, grids, characters, and layers while maintaining the Mono design language across all modalities.**
+**uCode+ is not just an image generator — it's the visual foundation of uDOS's multi-paradigm interface, enabling seamless flow between prose, grids, characters, and layers while maintaining the Mono design language across all modalities.**
