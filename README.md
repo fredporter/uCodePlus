@@ -42,3 +42,9 @@ Exposed as a uCore tool extension via `ucore-extension.json`:
 - `id`: `ucode_plus`
 - `name`: `uCode+ Spatial & Vector Studio`
 - `api_prefix`: `/api/vector`
+
+## Assistant integration planning
+
+See the [assistant delivery sprints](docs/ASSISTANT_DELIVERY_SPRINTS.md) for the
+Antigravity handoff, local assistants, BBC BASIC qualification, and OpenRouter
+budgeting and rollout gates.

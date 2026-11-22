@@ -14,15 +14,18 @@
 //!
 //! Pre-release. API is unstable and subject to change.
 
-pub mod parser;
-pub mod render;
+pub mod animate;
+pub mod bob;
+pub mod char_map;
+pub mod config;
 pub mod formats;
 pub mod generate;
 pub mod palettes;
-pub mod char_map;
+pub mod parser;
+pub mod provider;
+pub mod render;
+pub mod svg;
 pub mod trace;
-pub mod animate;
-pub mod bob;
 
 /// The current UVcore version
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

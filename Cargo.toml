@@ -29,15 +29,13 @@ thiserror = "1.0"
 # GIF and image encoding
 image = { version = "0.25", default-features = false, features = ["gif", "png"] }
 
-[lib]
-name = "uvcore"
-path = "src/lib.rs"
+# Optional provider implementations (features)
 
-[[bin]]
-name = "uvcore"
-path = "src/main.rs"
+[features]
+# Optional provider implementations. Enable one or both depending on the deployment.
+ollama = []
+openrouter = []
 
-[profile.release]
-opt-level = 3
-lto = true
-codegen-units = 1
+[dev-dependencies]
+# optional dev dependency for mocking OpenRouter in tests
+httpmock = { version = "0.7" }
