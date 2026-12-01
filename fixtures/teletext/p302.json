@@ -52,12 +52,30 @@
   },
   "subject": {
     "primitives": [
-      { "op": "line", "from": [90, 49], "to": [119, 27], "colour": 1 },
-      { "op": "line", "from": [119, 27], "to": [144, 44], "colour": 1 },
-      { "op": "line", "from": [144, 44], "to": [155, 44], "colour": 1 },
-      { "op": "line", "from": [155, 48], "to": [133, 53], "colour": 1 },
-      { "op": "line", "from": [133, 53], "to": [108, 53], "colour": 1 },
-      { "op": "text", "x": 70, "y": 13, "value": "█", "fg": 3 }
+      { "op": "line", "from": [90, 40], "to": [96, 30], "colour": 1 },
+      { "op": "line", "from": [96, 30], "to": [110, 26], "colour": 1 },
+      { "op": "line", "from": [110, 26], "to": [120, 32], "colour": 1 },
+      { "op": "line", "from": [120, 32], "to": [122, 44], "colour": 1 },
+      { "op": "line", "from": [122, 44], "to": [114, 52], "colour": 1 },
+      { "op": "line", "from": [114, 52], "to": [98, 50], "colour": 1 },
+      { "op": "line", "from": [98, 50], "to": [90, 40], "colour": 1 },
+      { "op": "fill", "at": [105, 40], "colour": 1 },
+      { "op": "rect", "from": [103, 34], "to": [105, 35], "colour": 1, "erase": true },
+      { "op": "dot", "at": [104, 34], "colour": 3 },
+      { "op": "dot", "at": [105, 35], "colour": 3 },
+      { "op": "line", "from": [90, 46], "to": [104, 48], "colour": 1 },
+      { "op": "dot", "at": [94, 47], "colour": 3 },
+      { "op": "dot", "at": [99, 48], "colour": 3 },
+      { "op": "line", "from": [98, 30], "to": [94, 20], "colour": 3 },
+      { "op": "line", "from": [108, 26], "to": [106, 16], "colour": 3 },
+      { "op": "line", "from": [122, 44], "to": [132, 56], "colour": 1 },
+      { "op": "line", "from": [114, 52], "to": [124, 62], "colour": 1 },
+      { "op": "line", "from": [120, 32], "to": [140, 20], "colour": 1 },
+      { "op": "line", "from": [140, 20], "to": [146, 36], "colour": 1 },
+      { "op": "line", "from": [146, 36], "to": [128, 44], "colour": 1 },
+      { "op": "line", "from": [124, 32], "to": [140, 24], "colour": 1 },
+      { "op": "line", "from": [126, 38], "to": [144, 30], "colour": 1 },
+      { "op": "text", "x": 48, "y": 21, "value": "DRAGON", "fg": 1 }
     ]
   }
 }

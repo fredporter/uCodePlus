@@ -195,6 +195,7 @@ pub fn draw_mosaic_line(
     to: (i32, i32),
     colour: u8,
     background: Option<u8>,
+    erase: bool,
 ) {
     let mut x = from.0;
     let mut y = from.1;
@@ -207,7 +208,7 @@ pub fn draw_mosaic_line(
     let mut error = dx + dy;
 
     loop {
-        paint_mosaic_dot(grid, x, y, colour, background, false);
+        paint_mosaic_dot(grid, x, y, colour, background, erase);
         if x == end_x && y == end_y {
             break;
         }
@@ -245,6 +246,7 @@ pub fn draw_mosaic_rectangle(
     colour: u8,
     background: Option<u8>,
     filled: bool,
+    erase: bool,
 ) {
     let left = from.0.min(to.0);
     let right = from.0.max(to.0);
@@ -253,25 +255,34 @@ pub fn draw_mosaic_rectangle(
 
     if filled {
         for y in top..=bottom {
-            draw_mosaic_line(grid, (left, y), (right, y), colour, background);
+            draw_mosaic_line(grid, (left, y), (right, y), colour, background, erase);
         }
         return;
     }
 
-    draw_mosaic_line(grid, (left, top), (right, top), colour, background);
-    draw_mosaic_line(grid, (right, top), (right, bottom), colour, background);
-    draw_mosaic_line(grid, (right, bottom), (left, bottom), colour, background);
-    draw_mosaic_line(grid, (left, bottom), (left, top), colour, background);
+    draw_mosaic_line(grid, (left, top), (right, top), colour, background, erase);
+    draw_mosaic_line(grid, (right, top), (right, bottom), colour, background, erase);
+    draw_mosaic_line(grid, (right, bottom), (left, bottom), colour, background, erase);
+    draw_mosaic_line(grid, (left, bottom), (left, top), colour, background, erase);
 }
 
-/// Flood fill the connected region of unset dots that contains `start`.
-pub fn fill_mosaic_region(grid: &mut Grid, start: (i32, i32), colour: u8, background: Option<u8>) {
+/// Flood fill the connected region containing `start`, setting dots or clearing
+/// them when `erase` is set.
+pub fn fill_mosaic_region(
+    grid: &mut Grid,
+    start: (i32, i32),
+    colour: u8,
+    background: Option<u8>,
+    erase: bool,
+) {
     let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
     let dots_y = (ROWS * MOSAIC_ROWS) as i32;
     if start.0 < 0 || start.1 < 0 || start.0 >= dots_x || start.1 >= dots_y {
         return;
     }
-    if dot_is_set(grid, start.0, start.1) {
+    let target = dot_is_set(grid, start.0, start.1);
+    // GridCore returns early when the region already holds the replacement.
+    if target != erase {
         return;
     }
 
@@ -284,10 +295,10 @@ pub fn fill_mosaic_region(grid: &mut Grid, start: (i32, i32), colour: u8, backgr
         if x < 0 || y < 0 || x >= dots_x || y >= dots_y {
             continue;
         }
-        if dot_is_set(grid, x, y) {
+        if dot_is_set(grid, x, y) != target {
             continue;
         }
-        paint_mosaic_dot(grid, x, y, colour, background, false);
+        paint_mosaic_dot(grid, x, y, colour, background, erase);
         pending.push((x - 1, y));
         pending.push((x + 1, y));
         pending.push((x, y - 1));
@@ -587,6 +598,8 @@ pub enum Primitive {
         from: (i32, i32),
         to: (i32, i32),
         colour: u8,
+        #[serde(default)]
+        erase: bool,
     },
     /// A dot-space rectangle, outline or filled with rows.
     Rect {
@@ -595,9 +608,16 @@ pub enum Primitive {
         colour: u8,
         #[serde(default)]
         filled: bool,
+        #[serde(default)]
+        erase: bool,
     },
     /// Flood fill the connected region containing `at`.
-    Fill { at: (i32, i32), colour: u8 },
+    Fill {
+        at: (i32, i32),
+        colour: u8,
+        #[serde(default)]
+        erase: bool,
+    },
     /// A motif authored as rows, where `#` is a set dot.
     Stamp {
         at: (i32, i32),
@@ -633,17 +653,23 @@ impl ArtLayer {
                 Primitive::Dot { at, colour, erase } => {
                     paint_mosaic_dot(&mut grid, at.0, at.1, *colour, None, *erase);
                 }
-                Primitive::Line { from, to, colour } => {
-                    draw_mosaic_line(&mut grid, *from, *to, *colour, None);
+                Primitive::Line {
+                    from,
+                    to,
+                    colour,
+                    erase,
+                } => {
+                    draw_mosaic_line(&mut grid, *from, *to, *colour, None, *erase);
                 }
                 Primitive::Rect {
                     from,
                     to,
                     colour,
                     filled,
-                } => draw_mosaic_rectangle(&mut grid, *from, *to, *colour, None, *filled),
-                Primitive::Fill { at, colour } => {
-                    fill_mosaic_region(&mut grid, *at, *colour, None);
+                    erase,
+                } => draw_mosaic_rectangle(&mut grid, *from, *to, *colour, None, *filled, *erase),
+                Primitive::Fill { at, colour, erase } => {
+                    fill_mosaic_region(&mut grid, *at, *colour, None, *erase);
                 }
                 Primitive::Stamp {
                     at,
@@ -844,7 +870,7 @@ mod tests {
     #[test]
     fn line_walks_dot_space() {
         let mut grid = blank_grid();
-        draw_mosaic_line(&mut grid, (0, 0), (5, 5), 2, None);
+        draw_mosaic_line(&mut grid, (0, 0), (5, 5), 2, None, false);
         // Dot (0,0) is the top-left bit; dot (5,5) is the bottom-right bit of
         // the cell at column 2, row 1.
         assert_eq!(grid[0][0].pattern() & 1, 1);
@@ -855,21 +881,21 @@ mod tests {
     #[test]
     fn rectangles_fill_and_outline() {
         let mut outline = blank_grid();
-        draw_mosaic_rectangle(&mut outline, (0, 0), (7, 8), 2, None, false);
+        draw_mosaic_rectangle(&mut outline, (0, 0), (7, 8), 2, None, false, false);
         assert!(dot_is_set(&outline, 0, 0));
         assert!(dot_is_set(&outline, 7, 8));
         assert!(!dot_is_set(&outline, 4, 4));
 
         let mut filled = blank_grid();
-        draw_mosaic_rectangle(&mut filled, (0, 0), (7, 8), 2, None, true);
+        draw_mosaic_rectangle(&mut filled, (0, 0), (7, 8), 2, None, true, false);
         assert!(dot_is_set(&filled, 4, 4));
     }
 
     #[test]
     fn fill_region_respects_an_outline() {
         let mut grid = blank_grid();
-        draw_mosaic_rectangle(&mut grid, (0, 0), (7, 8), 2, None, false);
-        fill_mosaic_region(&mut grid, (4, 4), 3, None);
+        draw_mosaic_rectangle(&mut grid, (0, 0), (7, 8), 2, None, false, false);
+        fill_mosaic_region(&mut grid, (4, 4), 3, None, false);
         // Inside is filled, and the outline still bounds it.
         assert!(dot_is_set(&grid, 4, 4));
         assert_eq!(grid[1][1].fg, 3);

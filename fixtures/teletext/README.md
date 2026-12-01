@@ -55,7 +55,7 @@ alone and then the composite without a browser.
   | --- | --- | --- |
   | P300 | 231 | 90 |
   | P301 | 84 | 10 |
-  | P302 | 46 | 60 |
+  | P302 | 46 | 198 |
   | P303 | 933 | 7 |
   | P304 | 429 | 36 |
   | P305 | 112 | 76 |
@@ -66,8 +66,9 @@ alone and then the composite without a browser.
 
 ## Known gaps
 
-- P302's map is a text sketch and its subject outline reads as a diagram rather than
-  a dragon; it still needs a head, eye and wing that survive thumbnail size.
+- P302's dragon is a first pass: a solid head with a knocked-out eye, yellow horns and
+  a wing outline. It reads as a head in the text preview; the thumbnail judgement still
+  needs the browser, and the jaw and teeth are suggested rather than drawn.
 - P303's robot is six dots tall with no limbs, and the border is four palette bands
   rather than a full C64 frame.
 - P304's depth comes from two nested frames plus fragments; a denser lattice would
