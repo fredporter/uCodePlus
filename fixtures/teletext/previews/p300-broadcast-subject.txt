@@ -2,22 +2,22 @@
                                         
                                         
                                         
-                    PC  AE              
                                         
                                         
-                     31 REFIH           
-                                        
-                     32> RN OR          
-                                        
-                     33 IH HF           
-                                        
-                     34 NETCI           
-                                        
-                     35 IHSOE           
                                         
                                         
-                     TP  AENME          
                                         
+                                        
+  PICK A PAGE                           
+                                        
+    301    FREE FLIGHT                  
+    302 >> WRONG DOOR                   
+    303    NIGHT SHIFT                  
+    304    INSERT COIN                  
+    305    HIGH SCORES                  
+                                        
+                                        
+  TYPE A PAGE NUMBER                    
                                         
                                         
                                         

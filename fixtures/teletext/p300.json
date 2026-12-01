@@ -81,5 +81,45 @@
       { "op": "text", "x": 47, "y": 15, "value": "HIGH SCORES", "fg": 7 },
       { "op": "text", "x": 42, "y": 18, "value": "TYPE A PAGE NUMBER", "fg": 6 }
     ]
+  },
+  "broadcast": {
+    "note": "Composed at 40 columns: the banner is shortened to 76 dots and the page list sits beneath it, because both cannot share the width.",
+    "scene": {
+      "primitives": [
+        { "op": "rect", "from": [2, 10], "to": [77, 22], "colour": 6, "filled": true },
+        { "op": "stamp", "at": [26, 10], "colour": 6, "erase": true, "rows": [
+          "       ######",
+          "      ######",
+          "     ######",
+          "    ######",
+          "   #######",
+          "   ######",
+          "   #####",
+          "    ####",
+          "    ###",
+          "    ###",
+          "    ##",
+          "    ##"
+        ] },
+        { "op": "line", "from": [2, 26], "to": [77, 26], "colour": 6 }
+      ]
+    },
+    "subject": {
+      "primitives": [
+        { "op": "text", "x": 2, "y": 10, "value": "PICK A PAGE", "fg": 6 },
+        { "op": "text", "x": 4, "y": 12, "value": "301", "fg": 3 },
+        { "op": "text", "x": 11, "y": 12, "value": "FREE FLIGHT", "fg": 7 },
+        { "op": "text", "x": 4, "y": 13, "value": "302", "fg": 3 },
+        { "op": "text", "x": 8, "y": 13, "value": ">>", "fg": 2 },
+        { "op": "text", "x": 11, "y": 13, "value": "WRONG DOOR", "fg": 7 },
+        { "op": "text", "x": 4, "y": 14, "value": "303", "fg": 3 },
+        { "op": "text", "x": 11, "y": 14, "value": "NIGHT SHIFT", "fg": 7 },
+        { "op": "text", "x": 4, "y": 15, "value": "304", "fg": 3 },
+        { "op": "text", "x": 11, "y": 15, "value": "INSERT COIN", "fg": 7 },
+        { "op": "text", "x": 4, "y": 16, "value": "305", "fg": 3 },
+        { "op": "text", "x": 11, "y": 16, "value": "HIGH SCORES", "fg": 7 },
+        { "op": "text", "x": 2, "y": 19, "value": "TYPE A PAGE NUMBER", "fg": 6 }
+      ]
+    }
   }
 }

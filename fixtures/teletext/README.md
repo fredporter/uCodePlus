@@ -77,35 +77,39 @@ alone and then the composite without a browser.
 - Art is resampled to every second cell column, because 160 dots of master artwork
   cannot fit 80 dots of transmission.
 
-Measured `all` cells per edition (master in brackets):
+Measured `all` cells per edition:
 
-| Page | 40-column | 80-column |
+| Page | 40-column | Composition |
 | --- | --- | --- |
-| P300 | 182 | 321 art + 44 header |
-| P301 | 77 | 94 + 44 |
-| P302 | 145 | 244 + 44 |
-| P303 | 485 | 940 + 44 |
-| P304 | 278 | 465 + 44 |
-| P305 | 135 | 188 + 44 |
+| P300 | 342 | authored |
+| P301 | 77 | resampled |
+| P302 | 145 | resampled |
+| P303 | 560 | authored |
+| P304 | 282 | authored |
+| P305 | 135 | resampled |
 
-**This is a format proof, not final 40-column art.** Halving the horizontal grid
-costs edge detail wherever art spans the full width: P303's right border survives
-only as fragments, P300's banner loses a quarter of its width, and text placed
-right of column 40 disappears. Those three pages need their own 40-column
-compositions before a broadcast edition is publishable. P301 and P305 are closest
-to usable as they stand.
+A fixture may carry its own `broadcast` scene and subject, composed in the 80-dot
+field a 40-column page provides. Without them the engine resamples the master, which
+halves horizontal detail — acceptable where the art sits inside the width (P301,
+P302, P305) and visibly lossy where it spans the full page, which is why P300, P303
+and P304 are authored. Authored art must leave column 1 free; a test asserts the
+reserved column is empty on every row of every page in both editions.
+
+Parity holds for **both editions**: scene and subject are cell for cell identical to
+GridCore for the master pages and for the decoder editions, whether authored or
+resampled.
 
 ## Known gaps
 
 - P302's dragon is a first pass: a solid head with a knocked-out eye, yellow horns and
   a wing outline. It reads as a head in the text preview; the thumbnail judgement still
   needs the browser, and the jaw and teeth are suggested rather than drawn.
-- P303's robot is six dots tall with no limbs, and the border is four palette bands
-  rather than a full C64 frame.
+- P303's robot now has arms and legs, and the border is four palette bands rather
+  than a full C64 frame.
 - P304's depth comes from two nested frames plus fragments; a denser lattice would
   need more vertical dots than 72 allow.
 - P300's wordmark is a bolt knockout, not a lettered logotype.
-- The 40-column editions of P300, P303 and P304 are resampled rather than composed
-  and need their own art direction before publication.
+- P301, P302 and P305 decoder editions are resampled rather than composed; they are
+  the next candidates if a broadcast copy is wanted.
 - The Pixel Editor handoff and Reader wiring are later steps in
   `docs/AFTER_HOURS_TELETEXT.md`.

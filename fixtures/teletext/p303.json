@@ -54,13 +54,15 @@
       { "op": "line", "from": [100, 45], "to": [100, 57], "colour": 3 },
       { "op": "rect", "from": [128, 10], "to": [140, 15], "colour": 6, "filled": true },
       { "op": "line", "from": [134, 26], "to": [134, 18], "colour": 3 },
-      { "op": "stamp", "at": [37, 20], "colour": 3, "rows": [
-        " ## ",
-        "####",
-        "####",
-        " ## ",
-        "#  #",
-        "#  #"
+      { "op": "stamp", "at": [35, 17], "colour": 3, "rows": [
+        "  ####  ",
+        " ###### ",
+        "## ## ##",
+        "########",
+        "  ####  ",
+        "  #  #  ",
+        "  #  #  ",
+        " #    # "
       ] }
     ]
   },
@@ -69,5 +71,46 @@
       { "op": "text", "x": 71, "y": 4, "value": "EXIT", "fg": 2 },
       { "op": "text", "x": 71, "y": 6, "value": "GAP", "fg": 1 }
     ]
+  },
+  "broadcast": {
+    "note": "Composed at 40 columns rather than resampled: the border, gantries and exit are repositioned inside 80 dots of dot space.",
+    "scene": {
+      "primitives": [
+        { "op": "rect", "from": [2, 3], "to": [79, 9], "colour": 4, "filled": true },
+        { "op": "rect", "from": [2, 66], "to": [79, 71], "colour": 4, "filled": true },
+        { "op": "rect", "from": [2, 3], "to": [5, 71], "colour": 4, "filled": true },
+        { "op": "rect", "from": [76, 3], "to": [79, 71], "colour": 4, "filled": true },
+        { "op": "rect", "from": [6, 10], "to": [75, 65], "colour": 5 },
+        { "op": "rect", "from": [6, 26], "to": [38, 28], "colour": 7, "filled": true },
+        { "op": "rect", "from": [44, 26], "to": [74, 28], "colour": 7, "filled": true },
+        { "op": "rect", "from": [6, 42], "to": [38, 44], "colour": 7, "filled": true },
+        { "op": "rect", "from": [44, 42], "to": [74, 44], "colour": 7, "filled": true },
+        { "op": "rect", "from": [6, 58], "to": [38, 60], "colour": 7, "filled": true },
+        { "op": "rect", "from": [44, 58], "to": [74, 60], "colour": 7, "filled": true },
+        { "op": "line", "from": [20, 29], "to": [20, 41], "colour": 3 },
+        { "op": "line", "from": [60, 29], "to": [60, 41], "colour": 3 },
+        { "op": "line", "from": [20, 45], "to": [20, 57], "colour": 3 },
+        { "op": "line", "from": [60, 45], "to": [60, 57], "colour": 3 },
+        { "op": "rect", "from": [62, 10], "to": [70, 15], "colour": 6, "filled": true },
+        { "op": "line", "from": [66, 26], "to": [66, 18], "colour": 3 },
+        { "op": "stamp", "at": [16, 17], "colour": 3, "rows": [
+          "  ####  ",
+          " ###### ",
+          "## ## ##",
+          "########",
+          "  ####  ",
+          "  #  #  ",
+          "  #  #  ",
+          " #    # "
+        ] }
+      ]
+    },
+    "subject": {
+      "primitives": [
+        { "op": "text", "x": 36, "y": 4, "value": "EXIT", "fg": 2 },
+        { "op": "text", "x": 36, "y": 6, "value": "GAP", "fg": 1 }
+      ]
+    }
   }
 }
+

@@ -360,9 +360,10 @@ pub fn write_text(grid: &mut Grid, x: usize, y: usize, value: &str, fg: u8, bg: 
     if y >= ROWS {
         return;
     }
+    let columns = grid_columns(grid);
     for (offset, character) in value.chars().enumerate() {
         let column = x + offset;
-        if column >= COLUMNS {
+        if column >= columns {
             break;
         }
         if character == ' ' {
@@ -591,6 +592,13 @@ impl Page {
     }
 }
 
+/// Which art layer a broadcast grid is being built for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BroadcastLayer {
+    Scene,
+    Subject,
+}
+
 /// Turn a finished grid into exported cells, dropping untouched blanks.
 fn layer_from_grid(id: &str, grid: &Grid, columns: usize) -> Layer {
     let mut cells = Vec::new();
@@ -712,7 +720,12 @@ pub struct ArtLayer {
 impl ArtLayer {
     /// Render the instructions onto a blank page grid.
     pub fn render(&self) -> Grid {
-        let mut grid = blank_grid();
+        self.render_width(COLUMNS)
+    }
+
+    /// Render the instructions onto a grid of the requested width.
+    pub fn render_width(&self, columns: usize) -> Grid {
+        let mut grid = blank_grid_width(columns);
         for primitive in &self.primitives {
             match primitive {
                 Primitive::Dot { at, colour, erase } => {
@@ -765,6 +778,21 @@ pub struct Provenance {
     pub known_gaps: Option<String>,
 }
 
+/// Art authored specifically for the 40-column decoder edition.
+///
+/// A fixture without these layers falls back to resampling the 80-column master,
+/// which halves horizontal detail. A page whose art spans the full width needs its
+/// own composition here.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BroadcastEdition {
+    #[serde(default)]
+    pub note: Option<String>,
+    #[serde(default)]
+    pub scene: Option<ArtLayer>,
+    #[serde(default)]
+    pub subject: Option<ArtLayer>,
+}
+
 /// A P301/P302 compatibility fixture: reference metadata plus art primitives.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CompatibilityFixture {
@@ -786,6 +814,9 @@ pub struct CompatibilityFixture {
     pub scene: ArtLayer,
     #[serde(default)]
     pub subject: ArtLayer,
+    /// Optional 40-column art; absent means resample the master.
+    #[serde(default)]
+    pub broadcast: Option<BroadcastEdition>,
 }
 
 impl CompatibilityFixture {
@@ -847,13 +878,34 @@ impl CompatibilityFixture {
             },
             layers: vec![
                 layer_from_grid("header", &self.broadcast_header_grid(), BROADCAST_COLUMNS),
-                layer_from_grid("scene", &resample_half(&self.scene.render()), BROADCAST_COLUMNS),
+                layer_from_grid("scene", &self.broadcast_grid(BroadcastLayer::Scene), BROADCAST_COLUMNS),
                 layer_from_grid(
                     "subject",
-                    &resample_half(&self.subject.render()),
+                    &self.broadcast_grid(BroadcastLayer::Subject),
                     BROADCAST_COLUMNS,
                 ),
             ],
+        }
+    }
+
+    /// Authored 40-column art when the fixture has it, otherwise a resample.
+    fn broadcast_grid(&self, which: BroadcastLayer) -> Grid {
+        let authored = self
+            .broadcast
+            .as_ref()
+            .and_then(|edition| match which {
+                BroadcastLayer::Scene => edition.scene.as_ref(),
+                BroadcastLayer::Subject => edition.subject.as_ref(),
+            });
+        match authored {
+            Some(layer) => layer.render_width(BROADCAST_COLUMNS),
+            None => {
+                let source = match which {
+                    BroadcastLayer::Scene => self.scene.render(),
+                    BroadcastLayer::Subject => self.subject.render(),
+                };
+                resample_half(&source)
+            }
         }
     }
 
@@ -1003,6 +1055,19 @@ mod tests {
                 edition.layers[1].cells.len() > 10,
                 "{file} lost its scene art at 40 columns"
             );
+        }
+    }
+
+    #[test]
+    fn full_width_pages_declare_their_own_decoder_art() {
+        // Resampling costs real detail where art spans the page, so these three
+        // pages commit to an authored 40-column composition instead.
+        for page in [300u16, 303, 304] {
+            let file = format!("p{page}.json");
+            let loaded = fixture(&file);
+            let edition = loaded.broadcast.as_ref().unwrap_or_else(|| panic!("{file} needs authored decoder art"));
+            assert!(edition.scene.is_some(), "{file} has no decoder scene");
+            assert!(edition.note.is_some(), "{file} does not say why it was re-composed");
         }
     }
 
