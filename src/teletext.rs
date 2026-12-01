@@ -223,6 +223,103 @@ pub fn draw_mosaic_line(
     }
 }
 
+/// Is the mosaic dot at dot-space `(x, y)` set?
+pub fn dot_is_set(grid: &Grid, x: i32, y: i32) -> bool {
+    let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
+    let dots_y = (ROWS * MOSAIC_ROWS) as i32;
+    if x < 0 || y < 0 || x >= dots_x || y >= dots_y {
+        return false;
+    }
+    let cell_x = (x / MOSAIC_COLUMNS as i32) as usize;
+    let cell_y = (y / MOSAIC_ROWS as i32) as usize;
+    let bit = DOT_MASKS
+        [(y % MOSAIC_ROWS as i32) as usize * MOSAIC_COLUMNS + (x % MOSAIC_COLUMNS as i32) as usize];
+    grid[cell_y][cell_x].pattern() & bit != 0
+}
+
+/// Draw a rectangle between two dot-space corners; `filled` fills it with rows.
+pub fn draw_mosaic_rectangle(
+    grid: &mut Grid,
+    from: (i32, i32),
+    to: (i32, i32),
+    colour: u8,
+    background: Option<u8>,
+    filled: bool,
+) {
+    let left = from.0.min(to.0);
+    let right = from.0.max(to.0);
+    let top = from.1.min(to.1);
+    let bottom = from.1.max(to.1);
+
+    if filled {
+        for y in top..=bottom {
+            draw_mosaic_line(grid, (left, y), (right, y), colour, background);
+        }
+        return;
+    }
+
+    draw_mosaic_line(grid, (left, top), (right, top), colour, background);
+    draw_mosaic_line(grid, (right, top), (right, bottom), colour, background);
+    draw_mosaic_line(grid, (right, bottom), (left, bottom), colour, background);
+    draw_mosaic_line(grid, (left, bottom), (left, top), colour, background);
+}
+
+/// Flood fill the connected region of unset dots that contains `start`.
+pub fn fill_mosaic_region(grid: &mut Grid, start: (i32, i32), colour: u8, background: Option<u8>) {
+    let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
+    let dots_y = (ROWS * MOSAIC_ROWS) as i32;
+    if start.0 < 0 || start.1 < 0 || start.0 >= dots_x || start.1 >= dots_y {
+        return;
+    }
+    if dot_is_set(grid, start.0, start.1) {
+        return;
+    }
+
+    let mut pending = vec![start];
+    let mut visited = std::collections::HashSet::new();
+    while let Some((x, y)) = pending.pop() {
+        if !visited.insert((x, y)) {
+            continue;
+        }
+        if x < 0 || y < 0 || x >= dots_x || y >= dots_y {
+            continue;
+        }
+        if dot_is_set(grid, x, y) {
+            continue;
+        }
+        paint_mosaic_dot(grid, x, y, colour, background, false);
+        pending.push((x - 1, y));
+        pending.push((x + 1, y));
+        pending.push((x, y - 1));
+        pending.push((x, y + 1));
+    }
+}
+
+/// Stamp a motif authored as rows of `#` (set) and anything else (unset).
+pub fn stamp_mosaic(
+    grid: &mut Grid,
+    origin: (i32, i32),
+    rows: &[&str],
+    colour: u8,
+    background: Option<u8>,
+    erase: bool,
+) {
+    for (y, row) in rows.iter().enumerate() {
+        for (x, character) in row.chars().enumerate() {
+            if character == '#' {
+                paint_mosaic_dot(
+                    grid,
+                    origin.0 + x as i32,
+                    origin.1 + y as i32,
+                    colour,
+                    background,
+                    erase,
+                );
+            }
+        }
+    }
+}
+
 /// Write text at a zero-based cell position. A space leaves the cell alone,
 /// which is how the approvals matrix composes a banner over existing art.
 pub fn write_text(grid: &mut Grid, x: usize, y: usize, value: &str, fg: u8, bg: u8) {
@@ -457,14 +554,6 @@ fn layer_from_grid(id: &str, grid: &Grid) -> Layer {
     }
 }
 
-/// A dot-space line primitive: `from`/`to` are mosaic dots, not cells.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LinePrimitive {
-    pub from: (i32, i32),
-    pub to: (i32, i32),
-    pub colour: u8,
-}
-
 fn default_fg() -> u8 {
     DEFAULT_FG
 }
@@ -479,13 +568,99 @@ pub struct TextPrimitive {
     pub fg: u8,
 }
 
-/// One layer of art primitives, in the order they are drawn.
+/// One drawing instruction. Dot-space coordinates address the 2 × 3 mosaic
+/// grid; `text` addresses cells. Instructions run in the order they appear, so
+/// a headline can be laid over art.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "op", rename_all = "lowercase")]
+pub enum Primitive {
+    /// A single mosaic dot.
+    Dot {
+        at: (i32, i32),
+        colour: u8,
+        /// Clear the dot instead of setting it, for knockouts.
+        #[serde(default)]
+        erase: bool,
+    },
+    /// A dot-space segment.
+    Line {
+        from: (i32, i32),
+        to: (i32, i32),
+        colour: u8,
+    },
+    /// A dot-space rectangle, outline or filled with rows.
+    Rect {
+        from: (i32, i32),
+        to: (i32, i32),
+        colour: u8,
+        #[serde(default)]
+        filled: bool,
+    },
+    /// Flood fill the connected region containing `at`.
+    Fill { at: (i32, i32), colour: u8 },
+    /// A motif authored as rows, where `#` is a set dot.
+    Stamp {
+        at: (i32, i32),
+        colour: u8,
+        rows: Vec<String>,
+        /// Clear the motif's dots instead of setting them, for knockouts.
+        #[serde(default)]
+        erase: bool,
+    },
+    /// Cells, not dots.
+    Text {
+        x: usize,
+        y: usize,
+        value: String,
+        #[serde(default = "default_fg")]
+        fg: u8,
+    },
+}
+
+/// One layer of art, in the order the instructions run.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ArtLayer {
     #[serde(default)]
-    pub lines: Vec<LinePrimitive>,
-    #[serde(default)]
-    pub text: Vec<TextPrimitive>,
+    pub primitives: Vec<Primitive>,
+}
+
+impl ArtLayer {
+    /// Render the instructions onto a blank page grid.
+    pub fn render(&self) -> Grid {
+        let mut grid = blank_grid();
+        for primitive in &self.primitives {
+            match primitive {
+                Primitive::Dot { at, colour, erase } => {
+                    paint_mosaic_dot(&mut grid, at.0, at.1, *colour, None, *erase);
+                }
+                Primitive::Line { from, to, colour } => {
+                    draw_mosaic_line(&mut grid, *from, *to, *colour, None);
+                }
+                Primitive::Rect {
+                    from,
+                    to,
+                    colour,
+                    filled,
+                } => draw_mosaic_rectangle(&mut grid, *from, *to, *colour, None, *filled),
+                Primitive::Fill { at, colour } => {
+                    fill_mosaic_region(&mut grid, *at, *colour, None);
+                }
+                Primitive::Stamp {
+                    at,
+                    colour,
+                    rows,
+                    erase,
+                } => {
+                    let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
+                    stamp_mosaic(&mut grid, *at, &rows, *colour, None, *erase);
+                }
+                Primitive::Text { x, y, value, fg } => {
+                    write_text(&mut grid, *x, *y, value, *fg, DEFAULT_BG);
+                }
+            }
+        }
+        grid
+    }
 }
 
 /// Where a fixture's placement comes from, so a run can be reproduced.
@@ -572,14 +747,7 @@ impl CompatibilityFixture {
 }
 
 fn art_grid(layer: &ArtLayer) -> Grid {
-    let mut grid = blank_grid();
-    for line in &layer.lines {
-        draw_mosaic_line(&mut grid, line.from, line.to, line.colour, None);
-    }
-    for text in &layer.text {
-        write_text(&mut grid, text.x, text.y, &text.value, text.fg, DEFAULT_BG);
-    }
-    grid
+    layer.render()
 }
 
 /// The first row of a grid as an 80-column string.
@@ -592,6 +760,8 @@ pub fn row_text(grid: &Grid, row: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const PAGES: [u16; 6] = [300, 301, 302, 303, 304, 305];
 
     fn fixture(name: &str) -> CompatibilityFixture {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -683,6 +853,45 @@ mod tests {
     }
 
     #[test]
+    fn rectangles_fill_and_outline() {
+        let mut outline = blank_grid();
+        draw_mosaic_rectangle(&mut outline, (0, 0), (7, 8), 2, None, false);
+        assert!(dot_is_set(&outline, 0, 0));
+        assert!(dot_is_set(&outline, 7, 8));
+        assert!(!dot_is_set(&outline, 4, 4));
+
+        let mut filled = blank_grid();
+        draw_mosaic_rectangle(&mut filled, (0, 0), (7, 8), 2, None, true);
+        assert!(dot_is_set(&filled, 4, 4));
+    }
+
+    #[test]
+    fn fill_region_respects_an_outline() {
+        let mut grid = blank_grid();
+        draw_mosaic_rectangle(&mut grid, (0, 0), (7, 8), 2, None, false);
+        fill_mosaic_region(&mut grid, (4, 4), 3, None);
+        // Inside is filled, and the outline still bounds it.
+        assert!(dot_is_set(&grid, 4, 4));
+        assert_eq!(grid[1][1].fg, 3);
+        assert!(!dot_is_set(&grid, 40, 40));
+    }
+
+    #[test]
+    fn stamp_paints_only_hash_dots() {
+        let mut grid = blank_grid();
+        stamp_mosaic(&mut grid, (2, 3), &["#.", ".#"], 5, None, false);
+        assert!(dot_is_set(&grid, 2, 3));
+        assert!(!dot_is_set(&grid, 3, 3));
+        assert!(dot_is_set(&grid, 3, 4));
+        assert_eq!(grid[1][1].fg, 5);
+
+        // A knockout stamp clears the same dots again.
+        stamp_mosaic(&mut grid, (2, 3), &["#.", ".#"], 5, None, true);
+        assert!(!dot_is_set(&grid, 2, 3));
+        assert!(!dot_is_set(&grid, 3, 4));
+    }
+
+    #[test]
     fn text_leaves_spaces_alone() {
         let mut grid = blank_grid();
         write_text(&mut grid, 0, 0, "A B", 3, 0);
@@ -694,30 +903,32 @@ mod tests {
     }
 
     #[test]
-    fn p301_and_p302_keep_the_export_shape() {
-        for (file, expected) in [("p301.json", 301u16), ("p302.json", 302u16)] {
-            let loaded = fixture(file);
-            assert_eq!(loaded.page, expected);
-            let page = loaded.page();
-            assert_eq!(page.version, 1);
-            assert_eq!((page.columns, page.rows), (COLUMNS, ROWS));
+    fn every_page_keeps_the_export_shape() {
+        for page in PAGES {
+            let file = format!("p{page}.json");
+            let loaded = fixture(&file);
+            assert_eq!(loaded.page, page);
+            let artifact = loaded.page();
+            assert_eq!(artifact.version, 1);
+            assert_eq!((artifact.columns, artifact.rows), (COLUMNS, ROWS));
             assert_eq!(
-                (page.mosaic.columns, page.mosaic.rows),
+                (artifact.mosaic.columns, artifact.mosaic.rows),
                 (MOSAIC_COLUMNS, MOSAIC_ROWS)
             );
-            let ids: Vec<&str> = page.layers.iter().map(|layer| layer.id.as_str()).collect();
+            let ids: Vec<&str> = artifact.layers.iter().map(|layer| layer.id.as_str()).collect();
             assert_eq!(ids, LAYERS, "{file} layer ids");
-            assert!(!page.layers[0].cells.is_empty(), "{file} has no header");
-            assert!(!page.layers[1].cells.is_empty(), "{file} has no scene art");
-            assert!(!page.layers[2].cells.is_empty(), "{file} has no subject art");
-            assert!(page.to_json().expect("serialises").contains("\"columns\": 80"));
+            assert!(!artifact.layers[0].cells.is_empty(), "{file} has no header");
+            assert!(!artifact.layers[1].cells.is_empty(), "{file} has no scene art");
+            assert!(!artifact.layers[2].cells.is_empty(), "{file} has no subject art");
+            assert!(artifact.to_json().expect("serialises").contains("\"columns\": 80"));
         }
     }
 
     #[test]
     fn engine_header_matches_the_matrix() {
-        for file in ["p301.json", "p302.json"] {
-            let loaded = fixture(file);
+        for page in PAGES {
+            let file = format!("p{page}.json");
+            let loaded = fixture(&file);
             let engine = loaded.page().compose();
             let reference = loaded.reference_header_grid();
             assert_eq!(row_text(&engine, 0), row_text(&reference, 0), "{file} row 1");

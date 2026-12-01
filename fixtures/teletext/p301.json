@@ -43,20 +43,18 @@
     { "x": 68, "y": 0, "value": "SAT 00:13/08", "fg": 7 }
   ],
   "scene": {
-    "lines": [
-      { "from": [0, 67], "to": [50, 59], "colour": 6 },
-      { "from": [50, 59], "to": [109, 59], "colour": 6 },
-      { "from": [109, 59], "to": [159, 67], "colour": 6 }
-    ],
-    "text": []
+    "primitives": [
+      { "op": "line", "from": [0, 67], "to": [50, 59], "colour": 6 },
+      { "op": "line", "from": [50, 59], "to": [109, 59], "colour": 6 },
+      { "op": "line", "from": [109, 59], "to": [159, 67], "colour": 6 }
+    ]
   },
   "subject": {
-    "lines": [],
-    "text": [
-      { "x": 45, "y": 8, "value": "██", "fg": 7 },
-      { "x": 44, "y": 9, "value": "▄██▄", "fg": 7 },
-      { "x": 45, "y": 10, "value": "██", "fg": 7 },
-      { "x": 45, "y": 11, "value": "▌▐", "fg": 7 }
+    "primitives": [
+      { "op": "text", "x": 45, "y": 8, "value": "██", "fg": 7 },
+      { "op": "text", "x": 44, "y": 9, "value": "▄██▄", "fg": 7 },
+      { "op": "text", "x": 45, "y": 10, "value": "██", "fg": 7 },
+      { "op": "text", "x": 45, "y": 11, "value": "▌▐", "fg": 7 }
     ]
   }
 }

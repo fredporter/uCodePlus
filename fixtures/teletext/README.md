@@ -18,30 +18,61 @@ before the matrix changes hands.
 Geometry is fixed: 80 × 24 cells, 2 × 3 mosaics, layer ids `header`, `scene`,
 `subject`.
 
+## The six pages
+
+| Page | Title | Scene | Subject |
+| --- | --- | --- | --- |
+| P300 | INDEX | Cyan banner with a knocked-out bolt, one rule | Title list with yellow numbers and a `>>` marker on the dungeon |
+| P301 | FREE FLIGHT | Stepped cyan Earth | Placeholder astronaut |
+| P302 | WRONG DOOR | Text map: explorer, canine, doorway, dragon | Red outline portrait |
+| P303 | NIGHT SHIFT | C64-ish border bands, six gantries, ladders, exit | `EXIT` and `GAP` labels |
+| P304 | INSERT COIN | Perspective frames and diagonals to the white gate | Twelve cyan depth fragments, `PUSH START` |
+| P305 | HIGH SCORES | Yellow cup, handles, stem, base | Aligned table, HEX at 999999, `P300 RETURN TO INDEX` |
+
 ## Render and check
 
 ```bash
-cargo run --quiet -- --page 301 > /tmp/rust-p301.json   # engine export
-node scripts/teletext-parity.mjs                        # GridCore reference
+cargo run --quiet -- --page 303 > /tmp/p303.json   # engine export
+node scripts/teletext-parity.mjs                   # GridCore reference dump
+python3 scripts/teletext-preview.py                # text previews for review
 ```
 
 The export is the same shape the approvals matrix downloads: `version`, `task`,
-`runner`, `page`, `columns`, `rows`, `mosaic`, `layers[]`.
+`runner`, `page`, `columns`, `rows`, `mosaic`, `layers[]`. `scripts/teletext-preview.py`
+writes `p<page>-{header,scene,subject,all}.txt` so a reviewer can check each layer
+alone and then the composite without a browser.
 
 ## Verified 1 December 2026
 
-- `cargo test` → 28 lib tests, 11 of them new for this module.
-- Header: reflow matches `reference_header` character for character and colour
-  for colour on both pages (`engine_header_matches_the_matrix`).
-- Scene and subject: the Rust rasteriser is **cell for cell identical** to
-  GridCore's own `drawMosaicLine`/text replay — P301 84 scene + 10 subject, P302
-  46 scene + 60 subject cells, no differences.
+- `cargo test` → 31 lib tests, 14 of them new for this module.
+- Header: reflow matches `reference_header` character for character and colour for
+  colour on all six pages (`engine_header_matches_the_matrix`).
+- Scene and subject: the Rust rasteriser is **cell for cell identical** to GridCore's
+  own `drawMosaicLine` / `drawMosaicRectangle` / `fillMosaicRegion` / `stampMosaic`
+  replay, for every page:
+
+  | Page | Scene cells | Subject cells |
+  | --- | --- | --- |
+  | P300 | 231 | 90 |
+  | P301 | 84 | 10 |
+  | P302 | 46 | 60 |
+  | P303 | 933 | 7 |
+  | P304 | 429 | 36 |
+  | P305 | 112 | 76 |
+
+  The comparison caught one real bug while it was being written: the harness
+  flattened ragged stamp rows without padding, which shifted the P300 knockout by a
+  dot. GridCore indexes stamp pixels as `y * width + x`, so rows must be padded.
 
 ## Known gaps
 
-- P302's map is a text sketch and its subject outline reads as a diagram rather
-  than a dragon; the browser baseline asks for a distinct head, eye and wing.
-- The 40 × 24 decoder-compatible edition needs its own reflow with room for
-  control codes.
-- P300 and P303–P305 are not fixtures yet, and the Pixel Editor handoff and
-  Reader wiring are later steps in `docs/AFTER_HOURS_TELETEXT.md`.
+- P302's map is a text sketch and its subject outline reads as a diagram rather than
+  a dragon; it still needs a head, eye and wing that survive thumbnail size.
+- P303's robot is six dots tall with no limbs, and the border is four palette bands
+  rather than a full C64 frame.
+- P304's depth comes from two nested frames plus fragments; a denser lattice would
+  need more vertical dots than 72 allow.
+- P300's wordmark is a bolt knockout, not a lettered logotype.
+- The 40 × 24 decoder-compatible edition needs its own reflow with room for control
+  codes. The Pixel Editor handoff and Reader wiring are later steps in
+  `docs/AFTER_HOURS_TELETEXT.md`.
