@@ -53,6 +53,10 @@ struct Cli {
     /// Fixtures resolve from $UVCORE_TELETEXT_FIXTURES, default fixtures/teletext.
     #[arg(long)]
     page: Option<u16>,
+
+    /// Render the 40 × 24 decoder-compatible edition instead of the 80 × 24 master
+    #[arg(long, requires = "page")]
+    broadcast: bool,
 }
 
 fn main() -> anyhow::Result<()> {
@@ -69,7 +73,12 @@ fn main() -> anyhow::Result<()> {
             .unwrap_or_else(|_| "fixtures/teletext".to_string());
         let path = PathBuf::from(root).join(format!("p{page}.json"));
         let fixture = uvcore::teletext::CompatibilityFixture::load(&path)?;
-        println!("{}", fixture.page().to_json()?);
+        let artifact = if cli.broadcast {
+            fixture.broadcast_page()
+        } else {
+            fixture.page()
+        };
+        println!("{}", artifact.to_json()?);
         return Ok(());
     }
 

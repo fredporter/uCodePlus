@@ -64,6 +64,37 @@ alone and then the composite without a browser.
   flattened ragged stamp rows without padding, which shifted the P300 knockout by a
   dot. GridCore indexes stamp pixels as `y * width + x`, so rows must be padded.
 
+## The 40-column decoder edition
+
+`uvcore --page 303 --broadcast` renders a decoder-compatible 40 × 24 edition:
+
+- **Column 1 is reserved** for a control code and is empty on every row, which a
+  test asserts for all six pages.
+- The masthead reflows into the decoder slots — page 2, service 6, title 18, clock
+  31 right-aligned through 40 — so row 1 reads
+  ` 305 AFTER HOURS HIGH SCORES    00:13/08`. The day prefix is dropped rather
+  than truncated mid-value.
+- Art is resampled to every second cell column, because 160 dots of master artwork
+  cannot fit 80 dots of transmission.
+
+Measured `all` cells per edition (master in brackets):
+
+| Page | 40-column | 80-column |
+| --- | --- | --- |
+| P300 | 182 | 321 art + 44 header |
+| P301 | 77 | 94 + 44 |
+| P302 | 145 | 244 + 44 |
+| P303 | 485 | 940 + 44 |
+| P304 | 278 | 465 + 44 |
+| P305 | 135 | 188 + 44 |
+
+**This is a format proof, not final 40-column art.** Halving the horizontal grid
+costs edge detail wherever art spans the full width: P303's right border survives
+only as fragments, P300's banner loses a quarter of its width, and text placed
+right of column 40 disappears. Those three pages need their own 40-column
+compositions before a broadcast edition is publishable. P301 and P305 are closest
+to usable as they stand.
+
 ## Known gaps
 
 - P302's dragon is a first pass: a solid head with a knocked-out eye, yellow horns and
@@ -74,6 +105,7 @@ alone and then the composite without a browser.
 - P304's depth comes from two nested frames plus fragments; a denser lattice would
   need more vertical dots than 72 allow.
 - P300's wordmark is a bolt knockout, not a lettered logotype.
-- The 40 × 24 decoder-compatible edition needs its own reflow with room for control
-  codes. The Pixel Editor handoff and Reader wiring are later steps in
+- The 40-column editions of P300, P303 and P304 are resampled rather than composed
+  and need their own art direction before publication.
+- The Pixel Editor handoff and Reader wiring are later steps in
   `docs/AFTER_HOURS_TELETEXT.md`.

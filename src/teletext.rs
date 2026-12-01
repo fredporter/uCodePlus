@@ -38,6 +38,18 @@ pub const SLOT_TITLE: usize = 27;
 pub const SLOT_STATUS: usize = 51;
 pub const SLOT_CLOCK: usize = 65;
 
+/// A decoder-compatible transmission row is 40 characters wide.
+pub const BROADCAST_COLUMNS: usize = 40;
+/// Column 1 is reserved for a control code, so nothing is authored there.
+pub const CONTROL_COLUMN: usize = 1;
+/// 40-column masthead slots, one-based: page 2, service 6, title 18, clock 31.
+/// The title starts one column after an eleven-character service ends, so they
+/// never abut.
+pub const SLOT_BROADCAST_PAGE: usize = 2;
+pub const SLOT_BROADCAST_SERVICE: usize = 6;
+pub const SLOT_BROADCAST_TITLE: usize = 18;
+pub const SLOT_BROADCAST_CLOCK: usize = 31;
+
 /// White text on black, the defaults the matrix uses for authored cells.
 pub const DEFAULT_FG: u8 = 7;
 pub const DEFAULT_BG: u8 = 0;
@@ -152,7 +164,18 @@ pub type Grid = Vec<Vec<Cell>>;
 
 /// A blank page-sized grid.
 pub fn blank_grid() -> Grid {
-    vec![vec![Cell::default(); COLUMNS]; ROWS]
+    blank_grid_width(COLUMNS)
+}
+
+/// A blank grid of the requested width. A 40-column decoder edition is narrower
+/// than the 80-column master, so width is never assumed.
+pub fn blank_grid_width(columns: usize) -> Grid {
+    vec![vec![Cell::default(); columns]; ROWS]
+}
+
+/// Columns in a grid, taken from its own first row.
+fn grid_columns(grid: &Grid) -> usize {
+    grid.first().map(Vec::len).unwrap_or(0)
 }
 
 /// Set the mosaic dot at dot-space `(x, y)`. Dot space is twice as wide and
@@ -165,7 +188,7 @@ pub fn paint_mosaic_dot(
     background: Option<u8>,
     erase: bool,
 ) -> bool {
-    let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
+    let dots_x = (grid_columns(grid) * MOSAIC_COLUMNS) as i32;
     let dots_y = (ROWS * MOSAIC_ROWS) as i32;
     if x < 0 || y < 0 || x >= dots_x || y >= dots_y {
         return false;
@@ -226,7 +249,7 @@ pub fn draw_mosaic_line(
 
 /// Is the mosaic dot at dot-space `(x, y)` set?
 pub fn dot_is_set(grid: &Grid, x: i32, y: i32) -> bool {
-    let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
+    let dots_x = (grid_columns(grid) * MOSAIC_COLUMNS) as i32;
     let dots_y = (ROWS * MOSAIC_ROWS) as i32;
     if x < 0 || y < 0 || x >= dots_x || y >= dots_y {
         return false;
@@ -275,7 +298,7 @@ pub fn fill_mosaic_region(
     background: Option<u8>,
     erase: bool,
 ) {
-    let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
+    let dots_x = (grid_columns(grid) * MOSAIC_COLUMNS) as i32;
     let dots_y = (ROWS * MOSAIC_ROWS) as i32;
     if start.0 < 0 || start.1 < 0 || start.0 >= dots_x || start.1 >= dots_y {
         return;
@@ -415,9 +438,33 @@ impl Masthead {
         }
         row.iter().collect()
     }
+
+    /// Reflow the fields into a 40-column decoder row.
+    ///
+    /// Column 1 stays blank for a control code, so a decoder can set colour and
+    /// alpha before the first glyph. The service gives up the `AFTER HOURS`
+    /// spacing and the clock loses its day prefix to fit 39 usable columns.
+    pub fn reflow_broadcast(&self) -> String {
+        let mut row = [' '; BROADCAST_COLUMNS];
+        write_slot(&mut row, SLOT_BROADCAST_PAGE, SLOT_BROADCAST_SERVICE, &self.page);
+        write_slot(&mut row, SLOT_BROADCAST_SERVICE, SLOT_BROADCAST_TITLE, &self.service);
+        write_slot(&mut row, SLOT_BROADCAST_TITLE, SLOT_BROADCAST_CLOCK, &self.title);
+
+        let short = match self.clock.split_once(' ') {
+            Some((_, time)) => time.to_string(),
+            None => self.clock.clone(),
+        };
+        let width = BROADCAST_COLUMNS - SLOT_BROADCAST_CLOCK + 1;
+        let clock: Vec<char> = short.chars().take(width).collect();
+        let start = BROADCAST_COLUMNS - clock.len();
+        for (index, character) in clock.iter().enumerate() {
+            row[start + index] = *character;
+        }
+        row.iter().collect()
+    }
 }
 
-fn write_slot(row: &mut [char; COLUMNS], start: usize, end: usize, value: &str) {
+fn write_slot<const N: usize>(row: &mut [char; N], start: usize, end: usize, value: &str) {
     let offset = start - 1;
     let width = end.saturating_sub(start);
     for (index, character) in value.chars().take(width).enumerate() {
@@ -527,7 +574,7 @@ impl Page {
 
     /// Compose the layers into one grid; a later layer wins, as in the matrix.
     pub fn compose(&self) -> Grid {
-        let mut grid = blank_grid();
+        let mut grid = blank_grid_width(self.columns);
         for layer in &self.layers {
             for placed in &layer.cells {
                 if placed.x < COLUMNS && placed.y < ROWS {
@@ -545,10 +592,13 @@ impl Page {
 }
 
 /// Turn a finished grid into exported cells, dropping untouched blanks.
-fn layer_from_grid(id: &str, grid: &Grid) -> Layer {
+fn layer_from_grid(id: &str, grid: &Grid, columns: usize) -> Layer {
     let mut cells = Vec::new();
     for (y, row) in grid.iter().enumerate() {
         for (x, cell) in row.iter().enumerate() {
+            if x >= columns {
+                break;
+            }
             if cell.character == " " && !cell.mosaic {
                 continue;
             }
@@ -563,6 +613,21 @@ fn layer_from_grid(id: &str, grid: &Grid) -> Layer {
         id: id.to_string(),
         cells,
     }
+}
+
+/// Sample every second cell column, leaving column 1 free for a control code.
+fn resample_half(source: &Grid) -> Grid {
+    let mut grid = blank_grid_width(BROADCAST_COLUMNS);
+    for y in 0..ROWS {
+        // Zero-based index of the first column after the reserved control column.
+        for x in CONTROL_COLUMN..BROADCAST_COLUMNS {
+            let source_x = x * 2;
+            if source_x < COLUMNS {
+                grid[y][x] = source[y][source_x].clone();
+            }
+        }
+    }
+    grid
 }
 
 fn default_fg() -> u8 {
@@ -755,11 +820,70 @@ impl CompatibilityFixture {
                 rows: MOSAIC_ROWS,
             },
             layers: vec![
-                layer_from_grid("header", &header_grid(&self.masthead, &self.masthead_colours)),
-                layer_from_grid("scene", &art_grid(&self.scene)),
-                layer_from_grid("subject", &art_grid(&self.subject)),
+                layer_from_grid("header", &header_grid(&self.masthead, &self.masthead_colours), COLUMNS),
+                layer_from_grid("scene", &art_grid(&self.scene), COLUMNS),
+                layer_from_grid("subject", &art_grid(&self.subject), COLUMNS),
             ],
         }
+    }
+
+    /// The 40 × 24 decoder-compatible edition.
+    ///
+    /// The masthead reflows into the decoder slots and the art is resampled to
+    /// half width, because a 40-column page cannot carry the 80-column master's
+    /// dot grid. Column 1 stays free for a control code on every row, so art that
+    /// needs the left edge has to be authored again at 40 columns.
+    pub fn broadcast_page(&self) -> Page {
+        Page {
+            version: 1,
+            task: self.task.clone(),
+            runner: self.runner.clone(),
+            page: self.page,
+            columns: BROADCAST_COLUMNS,
+            rows: ROWS,
+            mosaic: Mosaic {
+                columns: MOSAIC_COLUMNS,
+                rows: MOSAIC_ROWS,
+            },
+            layers: vec![
+                layer_from_grid("header", &self.broadcast_header_grid(), BROADCAST_COLUMNS),
+                layer_from_grid("scene", &resample_half(&self.scene.render()), BROADCAST_COLUMNS),
+                layer_from_grid(
+                    "subject",
+                    &resample_half(&self.subject.render()),
+                    BROADCAST_COLUMNS,
+                ),
+            ],
+        }
+    }
+
+    fn broadcast_header_grid(&self) -> Grid {
+        let mut grid = blank_grid_width(BROADCAST_COLUMNS);
+        let row: Vec<char> = self.masthead.reflow_broadcast().chars().collect();
+        let slots: [(usize, usize, u8); 3] = [
+            (SLOT_BROADCAST_PAGE, SLOT_BROADCAST_SERVICE, self.masthead_colours.page),
+            (SLOT_BROADCAST_SERVICE, SLOT_BROADCAST_TITLE, self.masthead_colours.service),
+            (SLOT_BROADCAST_TITLE, SLOT_BROADCAST_CLOCK, self.masthead_colours.title),
+        ];
+        let mut place = |start: usize, end: usize, colour: u8| {
+            for column in (start - 1)..(end - 1) {
+                let character = row.get(column).copied().unwrap_or(' ');
+                if character == ' ' {
+                    continue;
+                }
+                grid[0][column] = Cell {
+                    character: character.to_string(),
+                    fg: colour,
+                    bg: DEFAULT_BG,
+                    mosaic: false,
+                };
+            }
+        };
+        for (start, end, colour) in slots {
+            place(start, end, colour);
+        }
+        place(SLOT_BROADCAST_CLOCK, BROADCAST_COLUMNS + 1, self.masthead_colours.clock);
+        grid
     }
 
     /// The row-1 grid the approvals matrix draws today.
@@ -834,6 +958,52 @@ mod tests {
         // The clock is right-aligned through column 80.
         assert_eq!(row[68..80].iter().collect::<String>(), "SAT 00:13/08");
         assert_eq!(row[64..68].iter().collect::<String>(), "    ");
+    }
+
+    #[test]
+    fn masthead_reflows_into_forty_columns() {
+        let row: Vec<char> = after_hours("FREE FLIGHT", "FUEL 03").reflow_broadcast().chars().collect();
+        assert_eq!(row.len(), BROADCAST_COLUMNS);
+        // Column 1 is held back for a control code.
+        assert_eq!(row[CONTROL_COLUMN - 1], ' ');
+        assert_eq!(row[1..4].iter().collect::<String>(), "301");
+        assert_eq!(row[5..16].iter().collect::<String>(), "AFTER HOURS");
+        assert_eq!(row[16], ' ');
+        assert_eq!(row[17], 'F');
+        // The day prefix is dropped and the clock is right-aligned through 40.
+        assert_eq!(row[32..40].iter().collect::<String>(), "00:13/08");
+    }
+
+    #[test]
+    fn broadcast_edition_fits_a_decoder() {
+        for page in PAGES {
+            let file = format!("p{page}.json");
+            let loaded = fixture(&file);
+            let edition = loaded.broadcast_page();
+            assert_eq!((edition.columns, edition.rows), (BROADCAST_COLUMNS, ROWS));
+            assert_eq!(
+                (edition.mosaic.columns, edition.mosaic.rows),
+                (MOSAIC_COLUMNS, MOSAIC_ROWS)
+            );
+
+            let grid = edition.compose();
+            for (y, row) in grid.iter().enumerate() {
+                let control = &row[CONTROL_COLUMN - 1];
+                assert_eq!(control.character, " ", "{file} row {y} control column");
+                assert!(!control.mosaic, "{file} row {y} control column art");
+            }
+
+            let header = row_text(&grid, 0);
+            assert_eq!(header.chars().count(), BROADCAST_COLUMNS, "{file} row 1 width");
+            assert!(
+                header.contains(&loaded.masthead.page),
+                "{file} row 1 lost the page number: {header:?}"
+            );
+            assert!(
+                edition.layers[1].cells.len() > 10,
+                "{file} lost its scene art at 40 columns"
+            );
+        }
     }
 
     #[test]
