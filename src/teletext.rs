@@ -1,0 +1,761 @@
+//! Teletext page composition for the After Hours collection.
+//!
+//! Pages are 80 × 24 character cells. Row 1 is the masthead; graphics are drawn
+//! in GridCore's dot space, where one character cell carries a 2 × 3 mosaic of
+//! six paintable dots. A page keeps three independently reviewable layers —
+//! `header`, `scene`, `subject` — in the shape the uCore approvals matrix
+//! exports, so an engine result can be compared cell by cell.
+//!
+//! The mosaic packing, the Bresenham line walk and the sextant codepoint table
+//! are ports of `uCode/packages/gridcore` (`src/teletext/graphics.ts` and
+//! `src/seeds/render-seed.ts`). The characters are identical on purpose: a
+//! repainted cell must serialise to the same sextant the Reader already draws.
+//!
+//! Masthead slots follow the After Hours map in `docs/AFTER_HOURS_TELETEXT.md`:
+//! receiver selector at column 1, service at 6, transmitted page at 22, body
+//! headline at 27, artwork status at 51 and a clock right-aligned through
+//! column 80.
+
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+
+/// Exported page width in character cells.
+pub const COLUMNS: usize = 80;
+/// Exported page height in character rows.
+pub const ROWS: usize = 24;
+/// GridCore mosaics span two character columns.
+pub const MOSAIC_COLUMNS: usize = 2;
+/// GridCore mosaics span three character rows.
+pub const MOSAIC_ROWS: usize = 3;
+/// The three reviewable layers, in export order.
+pub const LAYERS: [&str; 3] = ["header", "scene", "subject"];
+
+/// One-based masthead slot positions.
+pub const SLOT_SELECTOR: usize = 1;
+pub const SLOT_SERVICE: usize = 6;
+pub const SLOT_PAGE: usize = 22;
+pub const SLOT_TITLE: usize = 27;
+pub const SLOT_STATUS: usize = 51;
+pub const SLOT_CLOCK: usize = 65;
+
+/// White text on black, the defaults the matrix uses for authored cells.
+pub const DEFAULT_FG: u8 = 7;
+pub const DEFAULT_BG: u8 = 0;
+
+/// Bit for each of the six mosaic dots, ordered top-left to bottom-right.
+const DOT_MASKS: [u8; 6] = [1, 2, 4, 8, 16, 32];
+
+/// Sextant digit strings indexed 0–59, matching U+1FB00–U+1FB3B in order.
+/// Digits: 1=TL 2=TR 3=ML 4=MR 5=BL 6=BR.
+const SEXTANT_DIGITS: [&str; 60] = [
+    "1", "2", "12", "3", "13", "23", "123", "4", "14", "24", "124", "34", "134", "234", "1234", "5",
+    "15", "25", "125", "35", "235", "1235", "45", "145", "245", "1245", "345", "1345", "2345",
+    "12345", "6", "16", "26", "126", "36", "136", "236", "1236", "46", "146", "246", "1246", "346",
+    "1346", "2346", "12346", "56", "156", "256", "1256", "356", "1356", "2356", "12356", "456",
+    "1456", "2456", "12456", "3456", "123456",
+];
+
+const fn digits_to_pattern(digits: &str) -> u8 {
+    let bytes = digits.as_bytes();
+    let mut pattern = 0u8;
+    let mut index = 0;
+    while index < bytes.len() {
+        let digit = bytes[index] - b'0';
+        pattern |= 1 << (digit - 1);
+        index += 1;
+    }
+    pattern
+}
+
+const fn build_pattern_codes() -> [u32; 64] {
+    let mut codes = [0u32; 64];
+    let mut index = 0;
+    while index < SEXTANT_DIGITS.len() {
+        let pattern = digits_to_pattern(SEXTANT_DIGITS[index]) as usize;
+        codes[pattern] = 0x1fb00 + index as u32;
+        index += 1;
+    }
+    // Patterns with no sextant codepoint of their own.
+    codes[21] = 0x258c; // ▌ left half ("135")
+    codes[63] = 0x2588; // █ full block
+    codes
+}
+
+const PATTERN_CODES: [u32; 64] = build_pattern_codes();
+
+/// Convert a 6-bit mosaic pattern to its display character.
+pub fn pattern_to_char(pattern: u8) -> char {
+    let pattern = pattern & 0x3f;
+    if pattern == 0 {
+        return ' ';
+    }
+    // Patterns 61/62 ("all but one dot") have no codepoint; snap to the full
+    // block so coarse shapes stay solid rather than showing holes.
+    if pattern == 61 || pattern == 62 {
+        return '\u{2588}';
+    }
+    match PATTERN_CODES[pattern as usize] {
+        0 => ' ',
+        code => char::from_u32(code).unwrap_or(' '),
+    }
+}
+
+/// Reverse of [`pattern_to_char`]: sextant or block character to a pattern.
+pub fn char_to_pattern(character: &str) -> u8 {
+    let code = character.chars().next().map(u32::from);
+    let Some(code) = code else { return 0 };
+    for (pattern, candidate) in PATTERN_CODES.iter().enumerate() {
+        if *candidate == code && code != 0 {
+            return pattern as u8;
+        }
+    }
+    0
+}
+
+
+/// One character cell. `mosaic` marks a cell that carries dot art rather than
+/// text, exactly as `GridCell` does in GridCore.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Cell {
+    #[serde(rename = "char")]
+    pub character: String,
+    pub fg: u8,
+    pub bg: u8,
+    #[serde(default)]
+    pub mosaic: bool,
+}
+
+impl Default for Cell {
+    fn default() -> Self {
+        Cell {
+            character: " ".to_string(),
+            fg: DEFAULT_FG,
+            bg: DEFAULT_BG,
+            mosaic: false,
+        }
+    }
+}
+
+impl Cell {
+    /// The six-bit pattern this cell draws, or 0 for a text cell.
+    pub fn pattern(&self) -> u8 {
+        if self.mosaic {
+            char_to_pattern(&self.character)
+        } else {
+            0
+        }
+    }
+}
+
+/// An 80 × 24 grid of cells; the working shape for one layer.
+pub type Grid = Vec<Vec<Cell>>;
+
+/// A blank page-sized grid.
+pub fn blank_grid() -> Grid {
+    vec![vec![Cell::default(); COLUMNS]; ROWS]
+}
+
+/// Set the mosaic dot at dot-space `(x, y)`. Dot space is twice as wide and
+/// three times as tall as the character grid.
+pub fn paint_mosaic_dot(
+    grid: &mut Grid,
+    x: i32,
+    y: i32,
+    colour: u8,
+    background: Option<u8>,
+    erase: bool,
+) -> bool {
+    let dots_x = (COLUMNS * MOSAIC_COLUMNS) as i32;
+    let dots_y = (ROWS * MOSAIC_ROWS) as i32;
+    if x < 0 || y < 0 || x >= dots_x || y >= dots_y {
+        return false;
+    }
+
+    let cell_x = (x / MOSAIC_COLUMNS as i32) as usize;
+    let cell_y = (y / MOSAIC_ROWS as i32) as usize;
+    let bit = DOT_MASKS
+        [(y % MOSAIC_ROWS as i32) as usize * MOSAIC_COLUMNS + (x % MOSAIC_COLUMNS as i32) as usize];
+    let cell = &mut grid[cell_y][cell_x];
+    let current = cell.pattern();
+    let pattern = if erase { current & !bit } else { current | bit };
+
+    cell.character = pattern_to_char(pattern).to_string();
+    cell.fg = colour;
+    if let Some(value) = background {
+        cell.bg = value;
+    }
+    cell.mosaic = true;
+    true
+}
+
+/// Draw a line between two dot-space points, using GridCore's walk.
+pub fn draw_mosaic_line(
+    grid: &mut Grid,
+    from: (i32, i32),
+    to: (i32, i32),
+    colour: u8,
+    background: Option<u8>,
+) {
+    let mut x = from.0;
+    let mut y = from.1;
+    let end_x = to.0;
+    let end_y = to.1;
+    let dx = (end_x - x).abs();
+    let sx = if x < end_x { 1 } else { -1 };
+    let dy = -(end_y - y).abs();
+    let sy = if y < end_y { 1 } else { -1 };
+    let mut error = dx + dy;
+
+    loop {
+        paint_mosaic_dot(grid, x, y, colour, background, false);
+        if x == end_x && y == end_y {
+            break;
+        }
+        let twice = error * 2;
+        if twice >= dy {
+            error += dy;
+            x += sx;
+        }
+        if twice <= dx {
+            error += dx;
+            y += sy;
+        }
+    }
+}
+
+/// Write text at a zero-based cell position. A space leaves the cell alone,
+/// which is how the approvals matrix composes a banner over existing art.
+pub fn write_text(grid: &mut Grid, x: usize, y: usize, value: &str, fg: u8, bg: u8) {
+    if y >= ROWS {
+        return;
+    }
+    for (offset, character) in value.chars().enumerate() {
+        let column = x + offset;
+        if column >= COLUMNS {
+            break;
+        }
+        if character == ' ' {
+            continue;
+        }
+        grid[y][column] = Cell {
+            character: character.to_string(),
+            fg,
+            bg,
+            mosaic: false,
+        };
+    }
+}
+
+/// A placeable cell, in the shape the approvals matrix exports.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PositionedCell {
+    pub x: usize,
+    pub y: usize,
+    pub cell: Cell,
+}
+
+/// One reviewable layer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Layer {
+    pub id: String,
+    pub cells: Vec<PositionedCell>,
+}
+
+/// GridCore mosaic geometry carried in the export.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Mosaic {
+    pub columns: usize,
+    pub rows: usize,
+}
+
+/// The row-1 masthead fields.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub struct Masthead {
+    /// Receiver selector, e.g. `P301`.
+    pub selector: String,
+    /// Service or channel name, e.g. `AFTER HOURS`.
+    pub service: String,
+    /// Transmitted page number, e.g. `301`.
+    pub page: String,
+    /// Body headline, e.g. `FREE FLIGHT`.
+    pub title: String,
+    /// Artwork status, e.g. `FUEL 03`.
+    pub status: String,
+    /// Right-aligned clock, e.g. `SAT 00:13/08`.
+    pub clock: String,
+}
+
+impl Masthead {
+    /// Reflow the fields into an 80-column row 1.
+    ///
+    /// Each field is bounded by the next slot, so a long service name cannot
+    /// overwrite the page number and a long title cannot reach the status. The
+    /// clock is right-aligned through column 80.
+    pub fn reflow(&self) -> String {
+        let mut row = [' '; COLUMNS];
+        write_slot(&mut row, SLOT_SELECTOR, SLOT_SERVICE, &self.selector);
+        write_slot(&mut row, SLOT_SERVICE, SLOT_PAGE, &self.service);
+        write_slot(&mut row, SLOT_PAGE, SLOT_TITLE, &self.page);
+        write_slot(&mut row, SLOT_TITLE, SLOT_STATUS, &self.title);
+        write_slot(&mut row, SLOT_STATUS, SLOT_CLOCK, &self.status);
+
+        let width = COLUMNS - SLOT_CLOCK + 1;
+        let clock: Vec<char> = self.clock.chars().take(width).collect();
+        let start = COLUMNS - clock.len();
+        for (index, character) in clock.iter().enumerate() {
+            row[start + index] = *character;
+        }
+        row.iter().collect()
+    }
+}
+
+fn write_slot(row: &mut [char; COLUMNS], start: usize, end: usize, value: &str) {
+    let offset = start - 1;
+    let width = end.saturating_sub(start);
+    for (index, character) in value.chars().take(width).enumerate() {
+        row[offset + index] = character;
+    }
+}
+
+/// Per-slot colours for the masthead, carried as data so a page can restyle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MastheadColours {
+    pub selector: u8,
+    pub service: u8,
+    pub page: u8,
+    pub title: u8,
+    pub status: u8,
+    pub clock: u8,
+}
+
+impl Default for MastheadColours {
+    fn default() -> Self {
+        MastheadColours {
+            selector: 3,
+            service: 6,
+            page: DEFAULT_FG,
+            title: DEFAULT_FG,
+            status: 3,
+            clock: DEFAULT_FG,
+        }
+    }
+}
+
+fn header_grid(masthead: &Masthead, colours: &MastheadColours) -> Grid {
+    let mut grid = blank_grid();
+    let row: Vec<char> = masthead.reflow().chars().collect();
+    let slots: [(usize, usize, u8); 5] = [
+        (SLOT_SELECTOR, SLOT_SERVICE, colours.selector),
+        (SLOT_SERVICE, SLOT_PAGE, colours.service),
+        (SLOT_PAGE, SLOT_TITLE, colours.page),
+        (SLOT_TITLE, SLOT_STATUS, colours.title),
+        (SLOT_STATUS, SLOT_CLOCK, colours.status),
+    ];
+    for (start, end, colour) in slots {
+        for column in start - 1..end - 1 {
+            let character = row.get(column).copied().unwrap_or(' ');
+            if character == ' ' {
+                continue;
+            }
+            grid[0][column] = Cell {
+                character: character.to_string(),
+                fg: colour,
+                bg: DEFAULT_BG,
+                mosaic: false,
+            };
+        }
+    }
+    for column in (SLOT_CLOCK - 1)..COLUMNS {
+        let character = row.get(column).copied().unwrap_or(' ');
+        if character == ' ' {
+            continue;
+        }
+        grid[0][column] = Cell {
+            character: character.to_string(),
+            fg: colours.clock,
+            bg: DEFAULT_BG,
+            mosaic: false,
+        };
+    }
+    grid
+}
+
+/// The After Hours page export, compatible with the approvals matrix.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Page {
+    pub version: u8,
+    pub task: String,
+    pub runner: String,
+    pub page: u16,
+    pub columns: usize,
+    pub rows: usize,
+    pub mosaic: Mosaic,
+    pub layers: Vec<Layer>,
+}
+
+impl Page {
+    /// An empty page carrying the three layers in export order.
+    pub fn new(page: u16) -> Self {
+        Page {
+            version: 1,
+            task: "after-hours-teletext".to_string(),
+            runner: "teletext-grid".to_string(),
+            page,
+            columns: COLUMNS,
+            rows: ROWS,
+            mosaic: Mosaic {
+                columns: MOSAIC_COLUMNS,
+                rows: MOSAIC_ROWS,
+            },
+            layers: LAYERS
+                .iter()
+                .map(|id| Layer {
+                    id: (*id).to_string(),
+                    cells: Vec::new(),
+                })
+                .collect(),
+        }
+    }
+
+    /// Compose the layers into one grid; a later layer wins, as in the matrix.
+    pub fn compose(&self) -> Grid {
+        let mut grid = blank_grid();
+        for layer in &self.layers {
+            for placed in &layer.cells {
+                if placed.x < COLUMNS && placed.y < ROWS {
+                    grid[placed.y][placed.x] = placed.cell.clone();
+                }
+            }
+        }
+        grid
+    }
+
+    /// Serialise the export the approvals matrix downloads.
+    pub fn to_json(&self) -> anyhow::Result<String> {
+        Ok(serde_json::to_string_pretty(self)?)
+    }
+}
+
+/// Turn a finished grid into exported cells, dropping untouched blanks.
+fn layer_from_grid(id: &str, grid: &Grid) -> Layer {
+    let mut cells = Vec::new();
+    for (y, row) in grid.iter().enumerate() {
+        for (x, cell) in row.iter().enumerate() {
+            if cell.character == " " && !cell.mosaic {
+                continue;
+            }
+            cells.push(PositionedCell {
+                x,
+                y,
+                cell: cell.clone(),
+            });
+        }
+    }
+    Layer {
+        id: id.to_string(),
+        cells,
+    }
+}
+
+/// A dot-space line primitive: `from`/`to` are mosaic dots, not cells.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LinePrimitive {
+    pub from: (i32, i32),
+    pub to: (i32, i32),
+    pub colour: u8,
+}
+
+fn default_fg() -> u8 {
+    DEFAULT_FG
+}
+
+/// A text primitive at a zero-based cell position.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TextPrimitive {
+    pub x: usize,
+    pub y: usize,
+    pub value: String,
+    #[serde(default = "default_fg")]
+    pub fg: u8,
+}
+
+/// One layer of art primitives, in the order they are drawn.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ArtLayer {
+    #[serde(default)]
+    pub lines: Vec<LinePrimitive>,
+    #[serde(default)]
+    pub text: Vec<TextPrimitive>,
+}
+
+/// Where a fixture's placement comes from, so a run can be reproduced.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Provenance {
+    pub source: String,
+    pub brief: String,
+    #[serde(default)]
+    pub reference_capture: Option<serde_json::Value>,
+    #[serde(default)]
+    pub known_gaps: Option<String>,
+}
+
+/// A P301/P302 compatibility fixture: reference metadata plus art primitives.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CompatibilityFixture {
+    pub schema: String,
+    pub page: u16,
+    pub task: String,
+    pub runner: String,
+    pub columns: usize,
+    pub rows: usize,
+    pub mosaic: Mosaic,
+    pub masthead: Masthead,
+    #[serde(default)]
+    pub masthead_colours: MastheadColours,
+    pub provenance: Provenance,
+    /// Row-1 placements the uCore matrix writes today, kept for the parity test.
+    #[serde(default)]
+    pub reference_header: Vec<TextPrimitive>,
+    #[serde(default)]
+    pub scene: ArtLayer,
+    #[serde(default)]
+    pub subject: ArtLayer,
+}
+
+impl CompatibilityFixture {
+    /// Load and validate a fixture; the page geometry must match the export.
+    pub fn load(path: &Path) -> anyhow::Result<Self> {
+        let text = std::fs::read_to_string(path)?;
+        let fixture: CompatibilityFixture = serde_json::from_str(&text)?;
+        anyhow::ensure!(
+            fixture.columns == COLUMNS && fixture.rows == ROWS,
+            "{} is not an 80 × 24 page",
+            path.display()
+        );
+        anyhow::ensure!(
+            fixture.mosaic.columns == MOSAIC_COLUMNS && fixture.mosaic.rows == MOSAIC_ROWS,
+            "{} does not use 2 × 3 mosaics",
+            path.display()
+        );
+        Ok(fixture)
+    }
+
+    /// Build the page: the header reflows the masthead, the art replays primitives.
+    pub fn page(&self) -> Page {
+        Page {
+            version: 1,
+            task: self.task.clone(),
+            runner: self.runner.clone(),
+            page: self.page,
+            columns: COLUMNS,
+            rows: ROWS,
+            mosaic: Mosaic {
+                columns: MOSAIC_COLUMNS,
+                rows: MOSAIC_ROWS,
+            },
+            layers: vec![
+                layer_from_grid("header", &header_grid(&self.masthead, &self.masthead_colours)),
+                layer_from_grid("scene", &art_grid(&self.scene)),
+                layer_from_grid("subject", &art_grid(&self.subject)),
+            ],
+        }
+    }
+
+    /// The row-1 grid the approvals matrix draws today.
+    pub fn reference_header_grid(&self) -> Grid {
+        let mut grid = blank_grid();
+        for text in &self.reference_header {
+            write_text(&mut grid, text.x, text.y, &text.value, text.fg, DEFAULT_BG);
+        }
+        grid
+    }
+}
+
+fn art_grid(layer: &ArtLayer) -> Grid {
+    let mut grid = blank_grid();
+    for line in &layer.lines {
+        draw_mosaic_line(&mut grid, line.from, line.to, line.colour, None);
+    }
+    for text in &layer.text {
+        write_text(&mut grid, text.x, text.y, &text.value, text.fg, DEFAULT_BG);
+    }
+    grid
+}
+
+/// The first row of a grid as an 80-column string.
+pub fn row_text(grid: &Grid, row: usize) -> String {
+    grid.get(row)
+        .map(|cells| cells.iter().map(|cell| cell.character.chars().next().unwrap_or(' ')).collect())
+        .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture(name: &str) -> CompatibilityFixture {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("fixtures/teletext")
+            .join(name);
+        CompatibilityFixture::load(&path).expect("fixture loads")
+    }
+
+    fn after_hours(title: &str, status: &str) -> Masthead {
+        Masthead {
+            selector: "P301".to_string(),
+            service: "AFTER HOURS".to_string(),
+            page: "301".to_string(),
+            title: title.to_string(),
+            status: status.to_string(),
+            clock: "SAT 00:13/08".to_string(),
+        }
+    }
+
+    #[test]
+    fn pattern_characters_round_trip() {
+        for pattern in 1u8..64 {
+            let character = pattern_to_char(pattern);
+            let round_trip = char_to_pattern(&character.to_string());
+            // 61 and 62 have no codepoint and snap to the full block.
+            let expected = if pattern == 61 || pattern == 62 { 63 } else { pattern };
+            assert_eq!(round_trip, expected, "pattern {pattern} via {character:?}");
+        }
+        assert_eq!(pattern_to_char(0), ' ');
+        assert_eq!(char_to_pattern(" "), 0);
+        assert_eq!(char_to_pattern("\u{1fb00}"), 1);
+        assert_eq!(char_to_pattern("\u{258c}"), 21);
+    }
+
+    #[test]
+    fn masthead_uses_the_after_hours_slots() {
+        let row: Vec<char> = after_hours("FREE FLIGHT", "FUEL 03").reflow().chars().collect();
+        assert_eq!(row.len(), COLUMNS);
+        assert_eq!(row[0..4].iter().collect::<String>(), "P301");
+        assert_eq!(row[5..16].iter().collect::<String>(), "AFTER HOURS");
+        assert_eq!(row[21..24].iter().collect::<String>(), "301");
+        assert_eq!(row[26..37].iter().collect::<String>(), "FREE FLIGHT");
+        assert_eq!(row[50..57].iter().collect::<String>(), "FUEL 03");
+        // The clock is right-aligned through column 80.
+        assert_eq!(row[68..80].iter().collect::<String>(), "SAT 00:13/08");
+        assert_eq!(row[64..68].iter().collect::<String>(), "    ");
+    }
+
+    #[test]
+    fn reflow_is_bounded_by_the_next_slot() {
+        let mut masthead = after_hours("FREE FLIGHT", "FUEL 03");
+        masthead.service = "A VERY LONG SERVICE NAME".to_string();
+        let row: Vec<char> = masthead.reflow().chars().collect();
+        // 16 service columns, then the page number is untouched.
+        assert_eq!(row[5], 'A');
+        assert_eq!(row[20], 'V');
+        assert_eq!(row[21..24].iter().collect::<String>(), "301");
+        assert_eq!(row[26], 'F');
+    }
+
+    #[test]
+    fn six_dots_pack_into_one_cell() {
+        let mut grid = blank_grid();
+        for y in 0..MOSAIC_ROWS as i32 {
+            for x in 0..MOSAIC_COLUMNS as i32 {
+                assert!(paint_mosaic_dot(&mut grid, x, y, 3, None, false));
+            }
+        }
+        assert!(grid[0][0].mosaic);
+        assert_eq!(grid[0][0].pattern(), 63);
+        assert_eq!(grid[0][0].character, "\u{2588}");
+        assert_eq!(grid[0][0].fg, 3);
+
+        assert!(paint_mosaic_dot(&mut grid, 1, 2, 3, None, true));
+        assert_eq!(grid[0][0].pattern(), 63 & !32);
+
+        assert!(!paint_mosaic_dot(&mut grid, COLUMNS as i32 * 2, 0, 3, None, false));
+    }
+
+    #[test]
+    fn line_walks_dot_space() {
+        let mut grid = blank_grid();
+        draw_mosaic_line(&mut grid, (0, 0), (5, 5), 2, None);
+        // Dot (0,0) is the top-left bit; dot (5,5) is the bottom-right bit of
+        // the cell at column 2, row 1.
+        assert_eq!(grid[0][0].pattern() & 1, 1);
+        assert_eq!(grid[1][2].pattern() & 32, 32);
+        assert_eq!(grid[1][2].fg, 2);
+    }
+
+    #[test]
+    fn text_leaves_spaces_alone() {
+        let mut grid = blank_grid();
+        write_text(&mut grid, 0, 0, "A B", 3, 0);
+        assert_eq!(grid[0][0].character, "A");
+        assert_eq!(grid[0][1].character, " ");
+        assert!(!grid[0][1].mosaic);
+        assert_eq!(grid[0][2].character, "B");
+        assert_eq!(grid[0][2].fg, 3);
+    }
+
+    #[test]
+    fn p301_and_p302_keep_the_export_shape() {
+        for (file, expected) in [("p301.json", 301u16), ("p302.json", 302u16)] {
+            let loaded = fixture(file);
+            assert_eq!(loaded.page, expected);
+            let page = loaded.page();
+            assert_eq!(page.version, 1);
+            assert_eq!((page.columns, page.rows), (COLUMNS, ROWS));
+            assert_eq!(
+                (page.mosaic.columns, page.mosaic.rows),
+                (MOSAIC_COLUMNS, MOSAIC_ROWS)
+            );
+            let ids: Vec<&str> = page.layers.iter().map(|layer| layer.id.as_str()).collect();
+            assert_eq!(ids, LAYERS, "{file} layer ids");
+            assert!(!page.layers[0].cells.is_empty(), "{file} has no header");
+            assert!(!page.layers[1].cells.is_empty(), "{file} has no scene art");
+            assert!(!page.layers[2].cells.is_empty(), "{file} has no subject art");
+            assert!(page.to_json().expect("serialises").contains("\"columns\": 80"));
+        }
+    }
+
+    #[test]
+    fn engine_header_matches_the_matrix() {
+        for file in ["p301.json", "p302.json"] {
+            let loaded = fixture(file);
+            let engine = loaded.page().compose();
+            let reference = loaded.reference_header_grid();
+            assert_eq!(row_text(&engine, 0), row_text(&reference, 0), "{file} row 1");
+            for column in 0..COLUMNS {
+                assert_eq!(
+                    engine[0][column].fg, reference[0][column].fg,
+                    "{file} colour at column {column}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn compose_stacks_layers_in_order() {
+        let mut page = Page::new(301);
+        page.layers[0].cells.push(PositionedCell {
+            x: 1,
+            y: 1,
+            cell: Cell {
+                character: "A".to_string(),
+                fg: 7,
+                bg: 0,
+                mosaic: false,
+            },
+        });
+        page.layers[2].cells.push(PositionedCell {
+            x: 1,
+            y: 1,
+            cell: Cell {
+                character: "B".to_string(),
+                fg: 7,
+                bg: 0,
+                mosaic: false,
+            },
+        });
+        let grid = page.compose();
+        assert_eq!(grid[1][1].character, "B");
+        assert_eq!(grid[0][0].character, " ");
+        assert!(!grid[0][0].mosaic);
+    }
+}

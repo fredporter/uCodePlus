@@ -18,7 +18,7 @@ use std::path::PathBuf;
 #[command(name = "uvcore", version, about = "Universal Vector Core — SVG→everything")]
 struct Cli {
     /// Input SVG file path
-    #[arg(required_unless_present = "palettes")]
+    #[arg(required_unless_present_any = ["palettes", "page"])]
     input: Option<PathBuf>,
 
     /// Output format
@@ -48,6 +48,11 @@ struct Cli {
     /// Dump canonical palette registry as JSON
     #[arg(long)]
     palettes: bool,
+
+    /// Render an After Hours teletext page (e.g. 301) as layer JSON.
+    /// Fixtures resolve from $UVCORE_TELETEXT_FIXTURES, default fixtures/teletext.
+    #[arg(long)]
+    page: Option<u16>,
 }
 
 fn main() -> anyhow::Result<()> {
@@ -56,6 +61,15 @@ fn main() -> anyhow::Result<()> {
     if cli.palettes {
         let reg = uvcore::palettes::PaletteRegistry::load();
         println!("{}", serde_json::to_string_pretty(&reg)?);
+        return Ok(());
+    }
+
+    if let Some(page) = cli.page {
+        let root = std::env::var("UVCORE_TELETEXT_FIXTURES")
+            .unwrap_or_else(|_| "fixtures/teletext".to_string());
+        let path = PathBuf::from(root).join(format!("p{page}.json"));
+        let fixture = uvcore::teletext::CompatibilityFixture::load(&path)?;
+        println!("{}", fixture.page().to_json()?);
         return Ok(());
     }
 

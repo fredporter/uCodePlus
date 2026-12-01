@@ -1,0 +1,62 @@
+{
+  "schema": "uvcore.teletext.fixture/1",
+  "page": 301,
+  "task": "after-hours-teletext",
+  "runner": "teletext-grid",
+  "columns": 80,
+  "rows": 24,
+  "mosaic": { "columns": 2, "rows": 3 },
+  "masthead": {
+    "selector": "P301",
+    "service": "AFTER HOURS",
+    "page": "301",
+    "title": "FREE FLIGHT",
+    "status": "FUEL 03",
+    "clock": "SAT 00:13/08"
+  },
+  "masthead_colours": {
+    "selector": 3,
+    "service": 6,
+    "page": 7,
+    "title": 7,
+    "status": 3,
+    "clock": 7
+  },
+  "provenance": {
+    "source": "uCore frontend-vue/src/surfaces/ucode/teletextGeneration.ts",
+    "brief": "docs/AFTER_HOURS_TELETEXT.md",
+    "reference_capture": {
+      "service": "CEEFAX",
+      "page": 100,
+      "date": "Mon 3 Oct (year unavailable in the excerpt)",
+      "clock": "20:49/5 (cropped)",
+      "link": "https://ttf.uk.net/wp-content/uploads/2024/05/Peter-Cattell-Clearview-Intelligence.pdf"
+    },
+    "known_gaps": "Clock and status are fictional because the capture is cropped. The lines and text reproduce the current matrix exactly. The subject is still the placeholder astronaut; the browser baseline asks for a silhouette that reads at thumbnail size."
+  },
+  "reference_header": [
+    { "x": 0, "y": 0, "value": "P301", "fg": 3 },
+    { "x": 5, "y": 0, "value": "AFTER HOURS", "fg": 6 },
+    { "x": 21, "y": 0, "value": "301", "fg": 7 },
+    { "x": 26, "y": 0, "value": "FREE FLIGHT", "fg": 7 },
+    { "x": 50, "y": 0, "value": "FUEL 03", "fg": 3 },
+    { "x": 68, "y": 0, "value": "SAT 00:13/08", "fg": 7 }
+  ],
+  "scene": {
+    "lines": [
+      { "from": [0, 67], "to": [50, 59], "colour": 6 },
+      { "from": [50, 59], "to": [109, 59], "colour": 6 },
+      { "from": [109, 59], "to": [159, 67], "colour": 6 }
+    ],
+    "text": []
+  },
+  "subject": {
+    "lines": [],
+    "text": [
+      { "x": 45, "y": 8, "value": "██", "fg": 7 },
+      { "x": 44, "y": 9, "value": "▄██▄", "fg": 7 },
+      { "x": 45, "y": 10, "value": "██", "fg": 7 },
+      { "x": 45, "y": 11, "value": "▌▐", "fg": 7 }
+    ]
+  }
+}

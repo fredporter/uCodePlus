@@ -1,0 +1,64 @@
+{
+  "schema": "uvcore.teletext.fixture/1",
+  "page": 302,
+  "task": "after-hours-teletext",
+  "runner": "teletext-grid",
+  "columns": 80,
+  "rows": 24,
+  "mosaic": { "columns": 2, "rows": 3 },
+  "masthead": {
+    "selector": "P302",
+    "service": "AFTER HOURS",
+    "page": "302",
+    "title": "WRONG DOOR",
+    "status": "DEPTH 07",
+    "clock": "SAT 00:13/08"
+  },
+  "masthead_colours": {
+    "selector": 3,
+    "service": 6,
+    "page": 7,
+    "title": 7,
+    "status": 3,
+    "clock": 7
+  },
+  "provenance": {
+    "source": "uCore frontend-vue/src/surfaces/ucode/teletextGeneration.ts",
+    "brief": "docs/AFTER_HOURS_TELETEXT.md",
+    "reference_capture": {
+      "service": "CEEFAX",
+      "page": 100,
+      "date": "Mon 3 Oct (year unavailable in the excerpt)",
+      "clock": "20:49/5 (cropped)",
+      "link": "https://ttf.uk.net/wp-content/uploads/2024/05/Peter-Cattell-Clearview-Intelligence.pdf"
+    },
+    "known_gaps": "The map is a text sketch, not mosaics: the explorer, canine, doorway and dragon are single characters. The subject outline needs a distinct head, eye and wing before it reads as a dragon with the title hidden."
+  },
+  "reference_header": [
+    { "x": 0, "y": 0, "value": "P302", "fg": 3 },
+    { "x": 5, "y": 0, "value": "AFTER HOURS", "fg": 6 },
+    { "x": 21, "y": 0, "value": "302", "fg": 7 },
+    { "x": 26, "y": 0, "value": "WRONG DOOR", "fg": 7 },
+    { "x": 50, "y": 0, "value": "DEPTH 07", "fg": 3 },
+    { "x": 68, "y": 0, "value": "SAT 00:13/08", "fg": 7 }
+  ],
+  "scene": {
+    "lines": [],
+    "text": [
+      { "x": 5, "y": 9, "value": "          +-------------+", "fg": 6 },
+      { "x": 5, "y": 10, "value": "          | D           |", "fg": 6 },
+      { "x": 5, "y": 11, "value": "@d........+       ?     |", "fg": 6 },
+      { "x": 5, "y": 12, "value": "          +-------------+", "fg": 6 }
+    ]
+  },
+  "subject": {
+    "lines": [
+      { "from": [90, 49], "to": [119, 27], "colour": 1 },
+      { "from": [119, 27], "to": [144, 44], "colour": 1 },
+      { "from": [144, 44], "to": [155, 44], "colour": 1 },
+      { "from": [155, 48], "to": [133, 53], "colour": 1 },
+      { "from": [133, 53], "to": [108, 53], "colour": 1 }
+    ],
+    "text": [{ "x": 70, "y": 13, "value": "█", "fg": 3 }]
+  }
+}

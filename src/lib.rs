@@ -25,6 +25,7 @@ pub mod parser;
 pub mod provider;
 pub mod render;
 pub mod svg;
+pub mod teletext;
 pub mod trace;
 
 /// The current UVcore version
