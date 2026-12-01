@@ -199,7 +199,7 @@ def compile_svgs_to_gif(
     """Compile a list of SVG frame strings into looping animated GIF bytes via uvcore."""
     uvcore = find_uvcore_binary()
     if not uvcore:
-        raise RuntimeError("uvcore binary not found. Run 'cargo build --release' in uVector.")
+        raise RuntimeError("uvcore binary not found. Run 'cargo build --release' in uCodePlus.")
 
     with tempfile.TemporaryDirectory() as td:
         frame_paths = []

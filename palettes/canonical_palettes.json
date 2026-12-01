@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "uVector Canonical Palette Registry",
+  "title": "uCodePlus Canonical Palette Registry",
   "version": "1.0.0",
-  "source_of_truth": "uVector",
+  "source_of_truth": "uCodePlus",
   "description": "Canonical bundled color palettes and customization definitions for uDos ecosystem. uCore and uCode consume base presets only.",
   "palettes": {
     "teletext_ceefax": {
