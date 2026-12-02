@@ -5,7 +5,10 @@
   "runner": "teletext-grid",
   "columns": 80,
   "rows": 24,
-  "mosaic": { "columns": 2, "rows": 3 },
+  "mosaic": {
+    "columns": 2,
+    "rows": 3
+  },
   "masthead": {
     "selector": "P302",
     "service": "AFTER HOURS",
@@ -32,50 +35,377 @@
       "clock": "20:49/5 (cropped)",
       "link": "https://ttf.uk.net/wp-content/uploads/2024/05/Peter-Cattell-Clearview-Intelligence.pdf"
     },
-    "known_gaps": "The map is a text sketch, not mosaics: the explorer, canine, doorway and dragon are single characters. The subject outline needs a distinct head, eye and wing before it reads as a dragon with the title hidden."
+    "known_gaps": "Jaw, teeth and nostril are drawn; the head still lacks a brow ridge, and thumbnail legibility needs the browser."
   },
   "reference_header": [
-    { "x": 0, "y": 0, "value": "P302", "fg": 3 },
-    { "x": 5, "y": 0, "value": "AFTER HOURS", "fg": 6 },
-    { "x": 21, "y": 0, "value": "302", "fg": 7 },
-    { "x": 26, "y": 0, "value": "WRONG DOOR", "fg": 7 },
-    { "x": 50, "y": 0, "value": "DEPTH 07", "fg": 3 },
-    { "x": 68, "y": 0, "value": "SAT 00:13/08", "fg": 7 }
+    {
+      "x": 0,
+      "y": 0,
+      "value": "P302",
+      "fg": 3
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "value": "AFTER HOURS",
+      "fg": 6
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "value": "302",
+      "fg": 7
+    },
+    {
+      "x": 26,
+      "y": 0,
+      "value": "WRONG DOOR",
+      "fg": 7
+    },
+    {
+      "x": 50,
+      "y": 0,
+      "value": "DEPTH 07",
+      "fg": 3
+    },
+    {
+      "x": 68,
+      "y": 0,
+      "value": "SAT 00:13/08",
+      "fg": 7
+    }
   ],
   "scene": {
     "primitives": [
-      { "op": "text", "x": 5, "y": 9, "value": "          +-------------+", "fg": 6 },
-      { "op": "text", "x": 5, "y": 10, "value": "          | D           |", "fg": 6 },
-      { "op": "text", "x": 5, "y": 11, "value": "@d........+       ?     |", "fg": 6 },
-      { "op": "text", "x": 5, "y": 12, "value": "          +-------------+", "fg": 6 }
+      {
+        "op": "text",
+        "x": 5,
+        "y": 9,
+        "value": "          +-------------+",
+        "fg": 6
+      },
+      {
+        "op": "text",
+        "x": 5,
+        "y": 10,
+        "value": "          | D           |",
+        "fg": 6
+      },
+      {
+        "op": "text",
+        "x": 5,
+        "y": 11,
+        "value": "@d........+       ?     |",
+        "fg": 6
+      },
+      {
+        "op": "text",
+        "x": 5,
+        "y": 12,
+        "value": "          +-------------+",
+        "fg": 6
+      }
     ]
   },
   "subject": {
     "primitives": [
-      { "op": "line", "from": [90, 40], "to": [96, 30], "colour": 1 },
-      { "op": "line", "from": [96, 30], "to": [110, 26], "colour": 1 },
-      { "op": "line", "from": [110, 26], "to": [120, 32], "colour": 1 },
-      { "op": "line", "from": [120, 32], "to": [122, 44], "colour": 1 },
-      { "op": "line", "from": [122, 44], "to": [114, 52], "colour": 1 },
-      { "op": "line", "from": [114, 52], "to": [98, 50], "colour": 1 },
-      { "op": "line", "from": [98, 50], "to": [90, 40], "colour": 1 },
-      { "op": "fill", "at": [105, 40], "colour": 1 },
-      { "op": "rect", "from": [103, 34], "to": [105, 35], "colour": 1, "erase": true },
-      { "op": "dot", "at": [104, 34], "colour": 3 },
-      { "op": "dot", "at": [105, 35], "colour": 3 },
-      { "op": "line", "from": [90, 46], "to": [104, 48], "colour": 1 },
-      { "op": "dot", "at": [94, 47], "colour": 3 },
-      { "op": "dot", "at": [99, 48], "colour": 3 },
-      { "op": "line", "from": [98, 30], "to": [94, 20], "colour": 3 },
-      { "op": "line", "from": [108, 26], "to": [106, 16], "colour": 3 },
-      { "op": "line", "from": [122, 44], "to": [132, 56], "colour": 1 },
-      { "op": "line", "from": [114, 52], "to": [124, 62], "colour": 1 },
-      { "op": "line", "from": [120, 32], "to": [140, 20], "colour": 1 },
-      { "op": "line", "from": [140, 20], "to": [146, 36], "colour": 1 },
-      { "op": "line", "from": [146, 36], "to": [128, 44], "colour": 1 },
-      { "op": "line", "from": [124, 32], "to": [140, 24], "colour": 1 },
-      { "op": "line", "from": [126, 38], "to": [144, 30], "colour": 1 },
-      { "op": "text", "x": 48, "y": 21, "value": "DRAGON", "fg": 1 }
+      {
+        "op": "line",
+        "from": [
+          90,
+          40
+        ],
+        "to": [
+          96,
+          30
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          96,
+          30
+        ],
+        "to": [
+          110,
+          26
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          110,
+          26
+        ],
+        "to": [
+          120,
+          32
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          120,
+          32
+        ],
+        "to": [
+          122,
+          44
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          122,
+          44
+        ],
+        "to": [
+          114,
+          52
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          114,
+          52
+        ],
+        "to": [
+          98,
+          50
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          98,
+          50
+        ],
+        "to": [
+          90,
+          40
+        ],
+        "colour": 1
+      },
+      {
+        "op": "fill",
+        "at": [
+          105,
+          40
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          90,
+          43
+        ],
+        "to": [
+          106,
+          46
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          90,
+          46
+        ],
+        "to": [
+          104,
+          48
+        ],
+        "colour": 1
+      },
+      {
+        "op": "dot",
+        "at": [
+          95,
+          45
+        ],
+        "colour": 3
+      },
+      {
+        "op": "dot",
+        "at": [
+          99,
+          46
+        ],
+        "colour": 3
+      },
+      {
+        "op": "dot",
+        "at": [
+          103,
+          47
+        ],
+        "colour": 3
+      },
+      {
+        "op": "rect",
+        "from": [
+          92,
+          38
+        ],
+        "to": [
+          93,
+          39
+        ],
+        "colour": 1,
+        "erase": true
+      },
+      {
+        "op": "rect",
+        "from": [
+          103,
+          34
+        ],
+        "to": [
+          105,
+          35
+        ],
+        "colour": 1,
+        "erase": true
+      },
+      {
+        "op": "dot",
+        "at": [
+          104,
+          34
+        ],
+        "colour": 3
+      },
+      {
+        "op": "dot",
+        "at": [
+          105,
+          35
+        ],
+        "colour": 3
+      },
+      {
+        "op": "line",
+        "from": [
+          98,
+          30
+        ],
+        "to": [
+          94,
+          20
+        ],
+        "colour": 3
+      },
+      {
+        "op": "line",
+        "from": [
+          108,
+          26
+        ],
+        "to": [
+          106,
+          16
+        ],
+        "colour": 3
+      },
+      {
+        "op": "line",
+        "from": [
+          122,
+          44
+        ],
+        "to": [
+          132,
+          56
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          114,
+          52
+        ],
+        "to": [
+          124,
+          62
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          120,
+          32
+        ],
+        "to": [
+          140,
+          20
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          140,
+          20
+        ],
+        "to": [
+          146,
+          36
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          146,
+          36
+        ],
+        "to": [
+          128,
+          44
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          124,
+          32
+        ],
+        "to": [
+          140,
+          24
+        ],
+        "colour": 1
+      },
+      {
+        "op": "line",
+        "from": [
+          126,
+          38
+        ],
+        "to": [
+          144,
+          30
+        ],
+        "colour": 1
+      },
+      {
+        "op": "text",
+        "x": 48,
+        "y": 21,
+        "value": "DRAGON",
+        "fg": 1
+      }
     ]
   }
 }

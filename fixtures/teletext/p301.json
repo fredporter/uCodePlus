@@ -44,17 +44,29 @@
   ],
   "scene": {
     "primitives": [
-      { "op": "line", "from": [0, 67], "to": [50, 59], "colour": 6 },
-      { "op": "line", "from": [50, 59], "to": [109, 59], "colour": 6 },
-      { "op": "line", "from": [109, 59], "to": [159, 67], "colour": 6 }
+      { "op": "line", "from": [10, 71], "to": [46, 63], "colour": 6 },
+      { "op": "line", "from": [46, 63], "to": [72, 59], "colour": 6 },
+      { "op": "line", "from": [72, 59], "to": [112, 59], "colour": 6 },
+      { "op": "line", "from": [112, 59], "to": [138, 63], "colour": 6 },
+      { "op": "line", "from": [138, 63], "to": [156, 71], "colour": 6 },
+      { "op": "rect", "from": [10, 71], "to": [156, 71], "colour": 6 }
     ]
   },
   "subject": {
     "primitives": [
-      { "op": "text", "x": 45, "y": 8, "value": "██", "fg": 7 },
-      { "op": "text", "x": 44, "y": 9, "value": "▄██▄", "fg": 7 },
-      { "op": "text", "x": 45, "y": 10, "value": "██", "fg": 7 },
-      { "op": "text", "x": 45, "y": 11, "value": "▌▐", "fg": 7 }
+      { "op": "rect", "from": [77, 15], "to": [84, 22], "colour": 7, "filled": true },
+      { "op": "rect", "from": [78, 17], "to": [81, 19], "colour": 7, "erase": true },
+      { "op": "rect", "from": [77, 23], "to": [84, 32], "colour": 7, "filled": true },
+      { "op": "line", "from": [77, 25], "to": [72, 31], "colour": 7 },
+      { "op": "line", "from": [78, 26], "to": [73, 32], "colour": 7 },
+      { "op": "line", "from": [84, 25], "to": [89, 31], "colour": 7 },
+      { "op": "line", "from": [83, 26], "to": [88, 32], "colour": 7 },
+      { "op": "line", "from": [79, 33], "to": [76, 43], "colour": 7 },
+      { "op": "line", "from": [80, 33], "to": [77, 43], "colour": 7 },
+      { "op": "line", "from": [81, 33], "to": [84, 43], "colour": 7 },
+      { "op": "line", "from": [82, 33], "to": [85, 43], "colour": 7 },
+      { "op": "line", "from": [75, 44], "to": [78, 44], "colour": 7 },
+      { "op": "line", "from": [83, 44], "to": [86, 44], "colour": 7 }
     ]
   }
 }

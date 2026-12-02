@@ -22,10 +22,10 @@ Geometry is fixed: 80 × 24 cells, 2 × 3 mosaics, layer ids `header`, `scene`,
 
 | Page | Title | Scene | Subject |
 | --- | --- | --- | --- |
-| P300 | INDEX | Cyan banner with a knocked-out bolt, one rule | Title list with yellow numbers and a `>>` marker on the dungeon |
-| P301 | FREE FLIGHT | Stepped cyan Earth | Placeholder astronaut |
-| P302 | WRONG DOOR | Text map: explorer, canine, doorway, dragon | Red outline portrait |
-| P303 | NIGHT SHIFT | C64-ish border bands, six gantries, ladders, exit | `EXIT` and `GAP` labels |
+| P300 | INDEX | 10 × 14 pixel logotype (`AFTER` / `HOURS`) in cyan, one rule | Title list with yellow numbers and a `>>` marker on the dungeon |
+| P301 | FREE FLIGHT | Stepped cyan Earth limb | Astronaut: helmet with visor notch, arms out, two legs |
+| P302 | WRONG DOOR | Text map: explorer, canine, doorway, dragon | Dragon head: solid mass, knocked-out eye, horns, jaw with teeth and a nostril, ribbed wing |
+| P303 | NIGHT SHIFT | C64-style frame (blue bands, magenta inner rule, cyan corners), six gantries, ladders, exit | `EXIT` and `GAP` labels |
 | P304 | INSERT COIN | Perspective frames and diagonals to the white gate | Twelve cyan depth fragments, `PUSH START` |
 | P305 | HIGH SCORES | Yellow cup, handles, stem, base | Aligned table, HEX at 999999, `P300 RETURN TO INDEX` |
 
@@ -60,10 +60,10 @@ alone and then the composite without a browser.
 
   | Page | Scene cells | Subject cells |
   | --- | --- | --- |
-  | P300 | 231 | 90 |
-  | P301 | 84 | 10 |
-  | P302 | 46 | 198 |
-  | P303 | 933 | 7 |
+  | P300 | 208 | 90 |
+  | P301 | 142 | 53 |
+  | P302 | 46 | 199 |
+  | P303 | 974 | 7 |
   | P304 | 429 | 36 |
   | P305 | 112 | 76 |
 
@@ -88,10 +88,10 @@ Measured `all` cells per edition:
 
 | Page | 40-column | Composition |
 | --- | --- | --- |
-| P300 | 342 | authored |
-| P301 | 77 | resampled |
+| P300 | 305 | authored |
+| P301 | 128 | resampled |
 | P302 | 145 | resampled |
-| P303 | 560 | authored |
+| P303 | 484 | authored |
 | P304 | 282 | authored |
 | P305 | 135 | resampled |
 
@@ -108,15 +108,14 @@ resampled.
 
 ## Known gaps
 
-- P302's dragon is a first pass: a solid head with a knocked-out eye, yellow horns and
-  a wing outline. It reads as a head in the text preview; the thumbnail judgement still
-  needs the browser, and the jaw and teeth are suggested rather than drawn.
-- P303's robot now has arms and legs, and the border is four palette bands rather
-  than a full C64 frame.
-- P304's depth comes from two nested frames plus fragments; a denser lattice would
-  need more vertical dots than 72 allow.
-- P300's wordmark is a bolt knockout, not a lettered logotype.
-- P301, P302 and P305 decoder editions are resampled rather than composed; they are
-  the next candidates if a broadcast copy is wanted.
+- Legibility at thumbnail size in the browser is still unconfirmed for the new P300
+  logotype, the P301 astronaut and the P302 jaw; the dot previews are the only checks
+  so far.
+- P302 still lacks a brow ridge, and its wing is an outline rather than a membrane.
+- P303's robot has limbs but no head detail at this scale.
+- P304's depth comes from two nested frames plus fragments; a denser lattice would need
+  more vertical dots than 72 allow.
+- P301, P302 and P305 decoder editions are resampled rather than composed; they are the
+  next candidates if a broadcast copy is wanted.
 - The Pixel Editor handoff and Reader wiring are later steps in
   `docs/AFTER_HOURS_TELETEXT.md`.
