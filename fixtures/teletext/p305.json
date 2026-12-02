@@ -55,5 +55,29 @@
       { "op": "text", "x": 40, "y": 11, "value": "  5   PIP      31840", "fg": 7 },
       { "op": "text", "x": 40, "y": 14, "value": "P300  RETURN TO INDEX", "fg": 6 }
     ]
+  },
+  "broadcast": {
+    "note": "Composed at 40 columns: the cup and the table cannot share 78 usable dots the way they share 160, so the cup keeps the top of the page at 56 dots wide and the table sits beneath it. The winner stays yellow because it is the row that must survive a thumbnail.",
+    "scene": {
+      "primitives": [
+        { "op": "rect", "from": [20, 4], "to": [60, 24], "colour": 3, "filled": true },
+        { "op": "rect", "from": [12, 10], "to": [20, 18], "colour": 3 },
+        { "op": "rect", "from": [60, 10], "to": [68, 18], "colour": 3 },
+        { "op": "rect", "from": [36, 25], "to": [44, 36], "colour": 3, "filled": true },
+        { "op": "rect", "from": [22, 37], "to": [58, 43], "colour": 3, "filled": true },
+        { "op": "line", "from": [24, 6], "to": [56, 6], "colour": 7 }
+      ]
+    },
+    "subject": {
+      "primitives": [
+        { "op": "text", "x": 2, "y": 15, "value": "RANK  NAME       SCORE", "fg": 3 },
+        { "op": "text", "x": 2, "y": 17, "value": " 1    HEX        999999", "fg": 6 },
+        { "op": "text", "x": 2, "y": 18, "value": " 2    ARC         87420", "fg": 7 },
+        { "op": "text", "x": 2, "y": 19, "value": " 3    ZAP         65010", "fg": 7 },
+        { "op": "text", "x": 2, "y": 20, "value": " 4    MOD         40200", "fg": 7 },
+        { "op": "text", "x": 2, "y": 21, "value": " 5    PIP         31840", "fg": 7 },
+        { "op": "text", "x": 2, "y": 23, "value": "P300  RETURN TO INDEX", "fg": 6 }
+      ]
+    }
   }
 }

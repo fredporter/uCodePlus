@@ -1059,15 +1059,34 @@ mod tests {
     }
 
     #[test]
-    fn full_width_pages_declare_their_own_decoder_art() {
-        // Resampling costs real detail where art spans the page, so these three
-        // pages commit to an authored 40-column composition instead.
-        for page in [300u16, 303, 304] {
+    fn authored_decoder_art_declares_a_scene_and_a_reason() {
+        // Authored art is a composition decision, so it must be complete (a scene to
+        // draw) and explained (a note saying what the 40-column fit cost).
+        for page in PAGES {
             let file = format!("p{page}.json");
             let loaded = fixture(&file);
-            let edition = loaded.broadcast.as_ref().unwrap_or_else(|| panic!("{file} needs authored decoder art"));
+            let Some(edition) = loaded.broadcast.as_ref() else {
+                continue;
+            };
             assert!(edition.scene.is_some(), "{file} has no decoder scene");
-            assert!(edition.note.is_some(), "{file} does not say why it was re-composed");
+            assert!(
+                edition.note.is_some(),
+                "{file} does not say why it was re-composed"
+            );
+        }
+    }
+
+    #[test]
+    fn the_wide_pages_are_composed_rather_than_resampled() {
+        // Resampling halves horizontal detail, which only passes where the art sits
+        // inside the width. These pages span it, so each commits to its own art.
+        for page in [300u16, 303, 304, 305] {
+            let file = format!("p{page}.json");
+            let loaded = fixture(&file);
+            assert!(
+                loaded.broadcast.is_some(),
+                "{file} lost its authored decoder art"
+            );
         }
     }
 

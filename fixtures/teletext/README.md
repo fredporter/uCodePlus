@@ -93,14 +93,22 @@ Measured `all` cells per edition:
 | P302 | 145 | resampled |
 | P303 | 484 | authored |
 | P304 | 282 | authored |
-| P305 | 135 | resampled |
+| P305 | 367 | authored |
 
 A fixture may carry its own `broadcast` scene and subject, composed in the 80-dot
 field a 40-column page provides. Without them the engine resamples the master, which
 halves horizontal detail — acceptable where the art sits inside the width (P301,
-P302, P305) and visibly lossy where it spans the full page, which is why P300, P303
-and P304 are authored. Authored art must leave column 1 free; a test asserts the
-reserved column is empty on every row of every page in both editions.
+P302), and visibly lossy where it spans the full page, which is why P300, P303, P304
+and P305 are authored. Authored art must leave column 1 free; a test asserts the
+reserved column is empty on every row of every page in both editions, and another
+asserts that any page carrying authored art also carries a note saying what the fit
+cost.
+
+P305 is the clearest case for composing: the master puts the trophy beside the table,
+and 78 usable dots cannot carry both, so the cup keeps the top of the page at 56 dots
+and the table sits beneath it. Authored, it is 260 scene cells against 113 for the
+resample — the difference between a cup with a base narrower than its bowl and a
+column of blocks.
 
 Parity holds for **both editions**: scene and subject are cell for cell identical to
 GridCore for the master pages and for the decoder editions, whether authored or
@@ -115,7 +123,7 @@ resampled.
 - P303's robot has limbs but no head detail at this scale.
 - P304's depth comes from two nested frames plus fragments; a denser lattice would need
   more vertical dots than 72 allow.
-- P301, P302 and P305 decoder editions are resampled rather than composed; they are the
-  next candidates if a broadcast copy is wanted.
+- P301 and P302 decoder editions are resampled rather than composed; they are the next
+  candidates now that P305's fit has shown what 78 usable dots can carry.
 - The Pixel Editor handoff and Reader wiring are later steps in
   `docs/AFTER_HOURS_TELETEXT.md`.
