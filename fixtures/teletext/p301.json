@@ -68,5 +68,33 @@
       { "op": "line", "from": [75, 44], "to": [78, 44], "colour": 7 },
       { "op": "line", "from": [83, 44], "to": [86, 44], "colour": 7 }
     ]
+  },
+  "broadcast": {
+    "note": "Composed at 40 columns: the limb keeps its four steps at 74 dots, and the astronaut is drawn larger than the master's — at half the width a figure that stayed in proportion would be eight cells tall and lose the visor and the legs entirely.",
+    "scene": {
+      "primitives": [
+        { "op": "line", "from": [4, 71], "to": [20, 63], "colour": 6 },
+        { "op": "line", "from": [20, 63], "to": [60, 63], "colour": 6 },
+        { "op": "line", "from": [60, 63], "to": [76, 71], "colour": 6 },
+        { "op": "line", "from": [4, 71], "to": [76, 71], "colour": 6 }
+      ]
+    },
+    "subject": {
+      "primitives": [
+        { "op": "rect", "from": [34, 8], "to": [46, 22], "colour": 7, "filled": true },
+        { "op": "rect", "from": [36, 11], "to": [41, 17], "colour": 0, "filled": true },
+        { "op": "rect", "from": [34, 23], "to": [46, 34], "colour": 7, "filled": true },
+        { "op": "line", "from": [34, 26], "to": [27, 34], "colour": 7 },
+        { "op": "line", "from": [35, 28], "to": [28, 35], "colour": 7 },
+        { "op": "line", "from": [46, 26], "to": [53, 34], "colour": 7 },
+        { "op": "line", "from": [45, 28], "to": [52, 35], "colour": 7 },
+        { "op": "line", "from": [37, 35], "to": [33, 52], "colour": 7 },
+        { "op": "line", "from": [38, 35], "to": [34, 52], "colour": 7 },
+        { "op": "line", "from": [43, 35], "to": [47, 52], "colour": 7 },
+        { "op": "line", "from": [42, 35], "to": [46, 52], "colour": 7 },
+        { "op": "line", "from": [30, 53], "to": [35, 53], "colour": 7 },
+        { "op": "line", "from": [45, 53], "to": [50, 53], "colour": 7 }
+      ]
+    }
   }
 }

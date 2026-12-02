@@ -1078,9 +1078,10 @@ mod tests {
 
     #[test]
     fn the_wide_pages_are_composed_rather_than_resampled() {
-        // Resampling halves horizontal detail, which only passes where the art sits
-        // inside the width. These pages span it, so each commits to its own art.
-        for page in [300u16, 303, 304, 305] {
+        // Resampling halves horizontal detail, which only passes where art sits inside
+        // the width. Every After Hours page spans it, so every page commits to its own
+        // 40-column art; resampling remains the fallback for a page that has none.
+        for page in PAGES {
             let file = format!("p{page}.json");
             let loaded = fixture(&file);
             assert!(

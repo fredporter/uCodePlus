@@ -84,25 +84,39 @@ alone and then the composite without a browser.
 - Art is resampled to every second cell column, because 160 dots of master artwork
   cannot fit 80 dots of transmission.
 
-Measured `all` cells per edition:
+Measured `all` cells per edition (3 December 2026, after the decoder compositions):
 
 | Page | 40-column | Composition |
 | --- | --- | --- |
-| P300 | 305 | authored |
-| P301 | 128 | resampled |
-| P302 | 145 | resampled |
-| P303 | 484 | authored |
-| P304 | 282 | authored |
+| P300 | 322 | authored |
+| P301 | 210 | authored |
+| P302 | 304 | authored |
+| P303 | 489 | authored |
+| P304 | 306 | authored |
 | P305 | 367 | authored |
 
-A fixture may carry its own `broadcast` scene and subject, composed in the 80-dot
-field a 40-column page provides. Without them the engine resamples the master, which
-halves horizontal detail — acceptable where the art sits inside the width (P301,
-P302), and visibly lossy where it spans the full page, which is why P300, P303, P304
-and P305 are authored. Authored art must leave column 1 free; a test asserts the
-reserved column is empty on every row of every page in both editions, and another
-asserts that any page carrying authored art also carries a note saying what the fit
-cost.
+Every After Hours page now composes its own 40-column art. A fixture may carry a
+`broadcast` scene and subject drawn in the 80-dot field a 40-column page provides;
+without them the engine resamples the master, which halves horizontal detail — a
+fallback that remains for any new page, not a mode these six use. Authored art must
+leave column 1 free; a test asserts the reserved column is empty on every row of every
+page in both editions, and another asserts that any page carrying authored art also
+carries a note saying what the fit cost.
+
+What each composition had to give up:
+
+- **P300** — the banner shortens to 76 dots so the page list fits beneath it.
+- **P301** — the limb keeps its plateau and slopes, but the astronaut is drawn *larger*
+  than the master's. At half the width a figure kept in proportion would be eight cells
+  tall and lose both the visor and the legs.
+- **P302** — the room map and the head cannot sit side by side at 39 usable cells, so
+  the map keeps rows 2-5 as text and the dragon is drawn beneath it.
+- **P303** — the border, gantries and exit are repositioned inside 80 dots of dot space,
+  which is what its own note records.
+- **P304** — the diagonals close on a narrower gate and the depth fragments shorten to an
+  80-dot field.
+- **P305** — the trophy keeps the top of the page at 56 dots and the table sits beneath
+  it, with the winner still yellow because that row must survive a thumbnail.
 
 P305 is the clearest case for composing: the master puts the trophy beside the table,
 and 78 usable dots cannot carry both, so the cup keeps the top of the page at 56 dots
@@ -119,6 +133,9 @@ resampled.
 - Legibility at thumbnail size in the browser is still unconfirmed for the new P300
   logotype, the P301 astronaut and the P302 jaw; the dot previews are the only checks
   so far.
+- P301's astronaut is a helmet, a visor block, arms and legs; it has no hands, and the
+  visor is a dark rectangle rather than the master's erased notch, which did not survive
+  the cell grid.
 - P302 still lacks a brow ridge, and its wing is an outline rather than a membrane.
 - P303's robot has limbs but no head detail at this scale.
 - P304's depth comes from two nested frames plus fragments; a denser lattice would need

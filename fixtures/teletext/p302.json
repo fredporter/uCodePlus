@@ -407,5 +407,297 @@
         "fg": 1
       }
     ]
+  },
+  "broadcast": {
+    "note": "Composed at 40 columns: the master sets the room map beside the head, which needs both halves of a 160-dot page. Here the map keeps rows 2-5 as text and the head is drawn beneath it, so the joke and the dragon both survive instead of one being dropped.",
+    "scene": {
+      "primitives": [
+        {
+          "op": "text",
+          "x": 1,
+          "y": 2,
+          "value": "         +-------------+",
+          "fg": 6
+        },
+        {
+          "op": "text",
+          "x": 1,
+          "y": 3,
+          "value": "         | D           |",
+          "fg": 6
+        },
+        {
+          "op": "text",
+          "x": 1,
+          "y": 4,
+          "value": "@d.......+       ?   |",
+          "fg": 6
+        },
+        {
+          "op": "text",
+          "x": 1,
+          "y": 5,
+          "value": "         +-------------+",
+          "fg": 6
+        }
+      ]
+    },
+    "subject": {
+      "primitives": [
+        {
+          "op": "line",
+          "from": [
+            22,
+            40
+          ],
+          "to": [
+            28,
+            28
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            28,
+            28
+          ],
+          "to": [
+            42,
+            22
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            42,
+            22
+          ],
+          "to": [
+            56,
+            30
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            56,
+            30
+          ],
+          "to": [
+            58,
+            44
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            58,
+            44
+          ],
+          "to": [
+            46,
+            58
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            46,
+            58
+          ],
+          "to": [
+            26,
+            54
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            26,
+            54
+          ],
+          "to": [
+            22,
+            40
+          ],
+          "colour": 1
+        },
+        {
+          "op": "fill",
+          "at": [
+            40,
+            36
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            22,
+            44
+          ],
+          "to": [
+            40,
+            48
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            22,
+            48
+          ],
+          "to": [
+            38,
+            50
+          ],
+          "colour": 1
+        },
+        {
+          "op": "dot",
+          "at": [
+            28,
+            46
+          ],
+          "colour": 3
+        },
+        {
+          "op": "dot",
+          "at": [
+            33,
+            48
+          ],
+          "colour": 3
+        },
+        {
+          "op": "dot",
+          "at": [
+            38,
+            50
+          ],
+          "colour": 3
+        },
+        {
+          "op": "rect",
+          "from": [
+            27,
+            32
+          ],
+          "to": [
+            31,
+            35
+          ],
+          "colour": 0,
+          "filled": true
+        },
+        {
+          "op": "dot",
+          "at": [
+            30,
+            33
+          ],
+          "colour": 3
+        },
+        {
+          "op": "rect",
+          "from": [
+            45,
+            40
+          ],
+          "to": [
+            47,
+            41
+          ],
+          "colour": 0,
+          "filled": true
+        },
+        {
+          "op": "line",
+          "from": [
+            34,
+            28
+          ],
+          "to": [
+            32,
+            20
+          ],
+          "colour": 3
+        },
+        {
+          "op": "line",
+          "from": [
+            48,
+            26
+          ],
+          "to": [
+            46,
+            18
+          ],
+          "colour": 3
+        },
+        {
+          "op": "line",
+          "from": [
+            58,
+            44
+          ],
+          "to": [
+            72,
+            56
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            46,
+            58
+          ],
+          "to": [
+            58,
+            70
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            56,
+            30
+          ],
+          "to": [
+            74,
+            26
+          ],
+          "colour": 1
+        },
+        {
+          "op": "line",
+          "from": [
+            60,
+            36
+          ],
+          "to": [
+            76,
+            32
+          ],
+          "colour": 1
+        },
+        {
+          "op": "text",
+          "x": 12,
+          "y": 22,
+          "value": "DRAGON",
+          "fg": 1
+        }
+      ]
+    }
   }
 }
