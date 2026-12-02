@@ -35,7 +35,14 @@ Geometry is fixed: 80 × 24 cells, 2 × 3 mosaics, layer ids `header`, `scene`,
 cargo run --quiet -- --page 303 > /tmp/p303.json   # engine export
 node scripts/teletext-parity.mjs                   # GridCore reference dump
 python3 scripts/teletext-preview.py                # text previews for review
+python3 scripts/export_edition.py --page-base 700  # the edition the Reader mounts
 ```
+
+The Reader mounts the collection at P700–P705, so the exported edition is renumbered:
+`--page-base` rewrites the fixture's page, its masthead and the page numbers written
+into the artwork on a temporary copy before rendering, and the manifest counts the
+fields it changed per page. The fixtures stay at 3xx because they are the uCore
+matrix's parity fixtures.
 
 The export is the same shape the approvals matrix downloads: `version`, `task`,
 `runner`, `page`, `columns`, `rows`, `mosaic`, `layers[]`. `scripts/teletext-preview.py`
